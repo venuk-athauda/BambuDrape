@@ -1,0 +1,408 @@
+/* Drape — iOS 26 "Liquid Glass" theme layer.
+ *
+ * Loaded last in bootstrap.ts so it overrides upstream styling without editing it.
+ * Upstream rules are written as :where(.orca-parity) .foo  -> specificity (0,1,0).
+ * Everything here uses .orca-parity .foo                   -> specificity (0,2,0), so it wins
+ * while staying trivially removable and merge-friendly.
+ *
+ * Principles borrowed from the Liquid Glass language:
+ *   - layered translucent materials, never flat opaque panels
+ *   - a specular highlight along the top edge where light catches the glass
+ *   - large continuous corner radii
+ *   - depth from soft layered shadows instead of hard 1px borders
+ *   - vivid accent, used sparingly, on a desaturated substrate
+ */
+
+/* ── tokens ─────────────────────────────────────────────────────────── */
+
+:root.orca-parity {
+  --font-ui: -apple-system, 'SF Pro Text', 'SF Pro Display', system-ui, 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, monospace;
+
+  /* Type: SF-like optical sizing and tracking. */
+  --t-label:   590 12px/16px var(--font-ui);
+  --t-small:   400 11px/15px var(--font-ui);
+  --t-body:    400 13px/18px var(--font-ui);
+  --t-num:     440 13px/18px var(--font-mono);
+  --t-title:   640 14px/19px var(--font-ui);
+  --t-readout: 600 14px/19px var(--font-ui);
+  --t-hero:    680 15px/20px var(--font-ui);
+  --t-stat:    700 26px/30px var(--font-ui);
+  --label-track: 0.006em;
+
+  /* Drape accent: system indigo → purple. */
+  --accent:        #6E6AF4;
+  --accent-strong: #8A63F0;
+  --accent-pressed:#5A56D6;
+  --accent-text:   #A9A5FF;
+  --on-accent:     #FFFFFF;
+  --accent-ink:    #FFFFFF;
+  --segment-active: var(--accent);
+  --focus:         #8A86FF;
+
+  --info:    #0A84FF;
+  --success: #30D158;
+  --warn:    #FF9F0A;
+  --danger:  #FF453A;
+  --changed: #FF9F0A;
+
+  /* Continuous, generous radii. */
+  --r-1: 7px; --r-2: 10px; --r-3: 14px;
+  --control-radius: 9px; --section-radius: 14px; --slant-radius: 9px;
+
+  /* The signature slanted buttons are squared off for an Apple feel. */
+  --slant-angle: 0deg;
+
+  /* Roomier control metrics. */
+  --h-control: 34px; --h-field: 34px; --control-height: 34px;
+  --h-row: 32px; --h-line: 32px; --h-tool: 38px; --h-bar: 46px; --row-h: 32px;
+
+  --dur-1: 120ms; --dur-2: 240ms; --dur-3: 340ms;
+  --ease: cubic-bezier(.32, .72, 0, 1);            /* iOS spring-ish */
+
+  /* Glass substrate. */
+  --glass-blur: saturate(190%) blur(34px);
+  --glass-blur-light: saturate(170%) blur(22px);
+  --specular: inset 0 1px 0 rgb(255 255 255 / .14);
+  --specular-strong: inset 0 1px 0 rgb(255 255 255 / .26);
+  --hairline: inset 0 0 0 .5px rgb(255 255 255 / .10);
+  --elev-1: 0 1px 2px rgb(0 0 0 / .28), 0 4px 14px rgb(0 0 0 / .22);
+  --elev-2: 0 6px 28px rgb(0 0 0 / .40), 0 1px 2px rgb(0 0 0 / .30);
+  --elev-3: 0 18px 60px rgb(0 0 0 / .52), 0 2px 6px rgb(0 0 0 / .34);
+}
+
+/* Dark — deep neutral substrate so the accent reads vividly. */
+:root.orca-parity[data-theme='dark'] {
+  --chrome:        rgb(28 28 30 / .72);
+  --chrome-raised: rgb(44 44 46 / .80);
+  --panel:         rgb(36 36 38 / .74);
+  --surface:       rgb(58 58 60 / .62);
+  --overlay:       rgb(44 44 46 / .86);
+  --group-fill:    rgb(30 30 32 / .55);
+  --sunken:        rgb(18 18 20 / .60);
+  --canvas:        #0E0E11;
+  --control-bg:    rgb(72 72 76 / .55);
+  --selector-bg:   rgb(72 72 76 / .55);
+  --raised:        rgb(72 72 76 / .62);
+  --hover:         rgb(92 92 98 / .58);
+  --section-header: rgb(255 255 255 / .05);
+  --line:          rgb(255 255 255 / .10);
+  --line-strong:   rgb(255 255 255 / .17);
+  --frame: var(--line); --rule: var(--line); --border-control: var(--line-strong);
+  --ink: #F2F2F7; --ink-2: #E3E3EA; --ink-3: #9E9EA8; --ink-disabled: #68686F;
+  --label: var(--ink-2); --muted: var(--ink-3);
+  --selection-fill: rgb(110 106 244 / .30);
+  --scrim: rgb(0 0 0 / .52);
+  --bed-plate: #1C1C1F; --bed-texture: #19191C; --bed-grid: #44444C; --bed-outline: #8A86FF;
+  --swatch-ring: rgb(255 255 255 / .22);
+}
+
+/* Light — bright, airy, high-key glass. */
+:root.orca-parity[data-theme='light'] {
+  --chrome:        rgb(250 250 252 / .72);
+  --chrome-raised: rgb(255 255 255 / .82);
+  --panel:         rgb(255 255 255 / .74);
+  --surface:       rgb(245 245 248 / .74);
+  --overlay:       rgb(255 255 255 / .90);
+  --group-fill:    rgb(0 0 0 / .03);
+  --sunken:        rgb(0 0 0 / .05);
+  --canvas:        #EDEDF2;
+  --control-bg:    rgb(255 255 255 / .70);
+  --selector-bg:   rgb(255 255 255 / .80);
+  --raised:        rgb(255 255 255 / .86);
+  --hover:         rgb(0 0 0 / .05);
+  --section-header: rgb(0 0 0 / .035);
+  --line:        rgb(0 0 0 / .09);
+  --line-strong: rgb(0 0 0 / .16);
+  --frame: var(--line); --rule: var(--line); --border-control: var(--line-strong);
+  --ink: #15151A; --ink-2: #2E2E36; --ink-3: #6A6A74; --ink-disabled: #A6A6AE;
+  --label: var(--ink-2); --muted: var(--ink-3);
+  --selection-fill: rgb(110 106 244 / .16);
+  --scrim: rgb(0 0 0 / .22);
+  --specular: inset 0 1px 0 rgb(255 255 255 / .70);
+  --specular-strong: inset 0 1px 0 rgb(255 255 255 / .90);
+  --hairline: inset 0 0 0 .5px rgb(0 0 0 / .06);
+  --elev-1: 0 1px 2px rgb(0 0 0 / .07), 0 4px 14px rgb(0 0 0 / .07);
+  --elev-2: 0 6px 28px rgb(0 0 0 / .13), 0 1px 2px rgb(0 0 0 / .08);
+  --elev-3: 0 18px 60px rgb(0 0 0 / .20), 0 2px 6px rgb(0 0 0 / .10);
+  --bed-plate: #DCDCE4; --bed-texture: #D2D2DC; --bed-grid: #AFAFBC; --bed-outline: #6E6AF4;
+  --swatch-ring: rgb(0 0 0 / .20);
+}
+
+/* ── materials ──────────────────────────────────────────────────────── */
+
+.orca-parity .topbar,
+.orca-parity .tabbar {
+  background: var(--chrome);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 0;
+  box-shadow: var(--specular), 0 .5px 0 var(--line);
+}
+
+.orca-parity .sidebar {
+  background: var(--panel);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 0;
+  box-shadow: inset .5px 0 0 var(--line);
+}
+
+/* Floating panels get the full treatment: blur, specular edge, deep shadow. */
+.orca-parity .menu,
+.orca-parity .np-dialog,
+.orca-parity .side-drop,
+.orca-parity .info-pop,
+.orca-parity .notification,
+.orca-parity .combo-pop,
+.orca-parity dialog {
+  background: var(--overlay);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 0;
+  border-radius: var(--r-3);
+  box-shadow: var(--specular-strong), var(--hairline), var(--elev-3);
+}
+
+.orca-parity .rail-section,
+.orca-parity .rail-slot,
+.orca-parity .np-table,
+.orca-parity .search-bar {
+  background: var(--group-fill);
+  border: 0;
+  border-radius: var(--r-2);
+  box-shadow: var(--hairline);
+}
+
+.orca-parity .canvas-area { background: var(--canvas); }
+
+/* ── controls ───────────────────────────────────────────────────────── */
+
+.orca-parity .btn,
+.orca-parity .side-btn,
+.orca-parity .icon-btn,
+.orca-parity .chip,
+.orca-parity .combo,
+.orca-parity .slant,
+.orca-parity .pk-trigger,
+.orca-parity .color-trigger,
+.orca-parity select,
+.orca-parity input,
+.orca-parity textarea {
+  background: var(--control-bg);
+  -webkit-backdrop-filter: var(--glass-blur-light);
+  backdrop-filter: var(--glass-blur-light);
+  border: 0;
+  border-radius: var(--control-radius);
+  box-shadow: var(--specular), var(--hairline);
+  color: var(--ink);
+  transition: background var(--dur-1) var(--ease), box-shadow var(--dur-1) var(--ease),
+              transform var(--dur-1) var(--ease), opacity var(--dur-1) var(--ease);
+  /* Undo the upstream parallelogram. */
+  transform: none;
+  clip-path: none;
+}
+
+.orca-parity .btn:hover:not(:disabled),
+.orca-parity .side-btn:hover:not(:disabled),
+.orca-parity .icon-btn:hover:not(:disabled),
+.orca-parity .chip:hover:not(:disabled),
+.orca-parity .slant:hover:not(:disabled) {
+  background: var(--hover);
+  box-shadow: var(--specular-strong), var(--hairline), var(--elev-1);
+}
+
+.orca-parity .btn:active:not(:disabled),
+.orca-parity .side-btn:active:not(:disabled),
+.orca-parity .icon-btn:active:not(:disabled),
+.orca-parity .slant:active:not(:disabled) {
+  transform: scale(.97);
+  box-shadow: var(--hairline);
+}
+
+.orca-parity :is(.btn, .side-btn, .icon-btn, .slant, select, input, textarea):focus-visible {
+  outline: none;
+  box-shadow: var(--specular), 0 0 0 3.5px rgb(110 106 244 / .35), var(--elev-1);
+}
+
+/* Primary action: the one vivid gradient in the interface. */
+.orca-parity .btn-primary,
+.orca-parity .slant-fill-primary,
+.orca-parity .primary {
+  background: linear-gradient(180deg, var(--accent-strong) 0%, var(--accent) 100%);
+  color: var(--on-accent);
+  box-shadow: var(--specular-strong), 0 2px 10px rgb(110 106 244 / .42), var(--elev-1);
+}
+
+.orca-parity .btn-primary:hover:not(:disabled),
+.orca-parity .primary:hover:not(:disabled) {
+  filter: brightness(1.08);
+  box-shadow: var(--specular-strong), 0 4px 18px rgb(110 106 244 / .52), var(--elev-1);
+}
+
+.orca-parity :is(.btn, .side-btn, .icon-btn, .slant, .chip):disabled {
+  opacity: .38;
+  box-shadow: var(--hairline);
+}
+
+/* ── segmented controls & tabs (iOS pill style) ─────────────────────── */
+
+.orca-parity .seg,
+.orca-parity .slant-seg {
+  background: var(--sunken);
+  border: 0;
+  border-radius: var(--r-2);
+  box-shadow: var(--hairline);
+  padding: 2px;
+  gap: 2px;
+}
+
+.orca-parity .seg > *,
+.orca-parity .slant-seg > * {
+  border: 0;
+  border-radius: calc(var(--r-2) - 3px);
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+  clip-path: none;
+  transition: background var(--dur-1) var(--ease), color var(--dur-1) var(--ease);
+}
+
+.orca-parity .seg > .on,
+.orca-parity .seg > [aria-selected='true'],
+.orca-parity .slant-seg > .on,
+.orca-parity .slant-seg > [aria-selected='true'] {
+  background: var(--raised);
+  color: var(--ink);
+  box-shadow: var(--specular), var(--elev-1);
+}
+
+.orca-parity .page-tab,
+.orca-parity .slant-tab {
+  border: 0;
+  border-radius: var(--r-2) var(--r-2) 0 0;
+  background: transparent;
+  transform: none;
+  clip-path: none;
+  font: var(--t-title);
+  letter-spacing: var(--label-track);
+  color: var(--ink-3);
+  transition: color var(--dur-1) var(--ease), background var(--dur-1) var(--ease);
+}
+
+.orca-parity .page-tab:hover,
+.orca-parity .slant-tab:hover { color: var(--ink-2); background: var(--hover); }
+
+.orca-parity .page-tab.on,
+.orca-parity .slant-tab.on,
+.orca-parity .page-tab[aria-selected='true'],
+.orca-parity .slant-tab[aria-selected='true'] {
+  color: var(--ink);
+  background: var(--chrome-raised);
+  box-shadow: var(--specular), inset 0 -2px 0 var(--accent);
+}
+
+/* ── wordmark ───────────────────────────────────────────────────────── */
+
+.orca-parity .topbar-logo {
+  font: var(--t-hero);
+  letter-spacing: -0.012em;
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-strong) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ── misc polish ────────────────────────────────────────────────────── */
+
+.orca-parity ::selection { background: var(--selection-fill); }
+
+.orca-parity *::-webkit-scrollbar { width: 11px; height: 11px; }
+.orca-parity *::-webkit-scrollbar-track { background: transparent; }
+.orca-parity *::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border: 3px solid transparent;
+  border-radius: 99px;
+  background-clip: content-box;
+}
+.orca-parity *::-webkit-scrollbar-thumb:hover { background: var(--ink-3); background-clip: content-box; }
+
+.orca-parity .notification { border-left: 0; }
+.orca-parity .notif-title { font: var(--t-title); letter-spacing: var(--label-track); }
+
+@media (prefers-reduced-motion: reduce) {
+  .orca-parity * { transition-duration: 0ms !important; }
+}
+
+/* ── refinements against the real DOM ───────────────────────────────── */
+
+/* The view switch is a tab strip, not a segmented control: drop the pill box. */
+.orca-parity .seg.view-switch,
+.orca-parity .slant-seg.view-switch {
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+  gap: 4px;
+  border-radius: 0;
+}
+
+/* Upstream marks the current tab with .active. */
+.orca-parity .page-tab.active,
+.orca-parity .slant-tab.active {
+  color: var(--ink);
+  background: var(--chrome-raised);
+  box-shadow: var(--specular), inset 0 -2px 0 var(--accent);
+}
+
+/* Floating glass pill over the 3D canvas. */
+.orca-parity .canvas-toolbar {
+  background: var(--overlay);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 0;
+  border-radius: 999px;
+  padding: 6px 10px;
+  box-shadow: var(--specular-strong), var(--hairline), var(--elev-2);
+}
+
+.orca-parity .canvas-toolbar .icon-btn,
+.orca-parity .canvas-toolbar .tb-tool-btn {
+  background: transparent;
+  box-shadow: none;
+  border-radius: 9px;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.orca-parity .canvas-toolbar .icon-btn:hover:not(:disabled) {
+  background: var(--hover);
+  box-shadow: none;
+}
+.orca-parity .canvas-toolbar .icon-btn.on,
+.orca-parity .canvas-toolbar .icon-btn.active,
+.orca-parity .canvas-toolbar .icon-btn[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: 0 2px 8px rgb(110 106 244 / .45);
+}
+.orca-parity .canvas-toolbar .tb-sep { background: var(--line); }
+
+/* Menu bar buttons read as plain text until hovered. */
+.orca-parity .menu-title,
+.orca-parity .app-menu-button {
+  background: transparent;
+  box-shadow: none;
+  border-radius: 8px;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.orca-parity .menu-title:hover:not(:disabled),
+.orca-parity .app-menu-button:hover:not(:disabled) {
+  background: var(--hover);
+  box-shadow: none;
+}
+
+/* App mark. */
+.orca-parity .app-menu-button img {
+  width: 18px; height: 18px;
+  border-radius: 5px;
+}
