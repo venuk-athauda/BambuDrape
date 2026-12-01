@@ -83,7 +83,9 @@ inline uint32_t randomUintFromUint(uint32_t v, uint32_t c) {
 }
 
 inline float randomFloatFromUint(uint32_t v) {
-    return float(randomUintFromUint(v))/std::numeric_limits<uint32_t>::max();
+    // Explicit float conversion: uint32_t's max (4294967295) is not representable as a
+    // float and rounds to 4294967296. Clang errors on the implicit form under -Werror.
+    return float(randomUintFromUint(v))/float(std::numeric_limits<uint32_t>::max());
 }
 
 inline Vec3 randomDirectionFromUint(uint32_t v) {

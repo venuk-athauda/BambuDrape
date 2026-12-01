@@ -107,7 +107,7 @@ public:
     template<class T> void get(T &v)
     {
         if (!ok || in.size() - at < sizeof(v)) { ok = false; return; }
-        std::memcpy(&v, in.data() + at, sizeof(v));
+        std::memcpy(static_cast<void *>(&v), in.data() + at, sizeof(v));
         at += sizeof(v);
     }
     size_t count(size_t each)

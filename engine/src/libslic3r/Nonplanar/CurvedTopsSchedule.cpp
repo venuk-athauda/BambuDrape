@@ -313,7 +313,7 @@ bool memo_from_bytes(const std::string &in, NonplanarPlanMemo &memo)
     bool   ok = true;
     const auto get = [&](auto &v) {
         if (!ok || in.size() - at < sizeof(v)) { ok = false; return; }
-        std::memcpy(&v, in.data() + at, sizeof(v));
+        std::memcpy(static_cast<void *>(&v), in.data() + at, sizeof(v));
         at += sizeof(v);
     };
     const auto count = [&](size_t each) {
