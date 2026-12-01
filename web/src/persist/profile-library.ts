@@ -31,7 +31,7 @@ function adopted(answer: LibraryAnswer): LibraryRecords {
   return doc;
 }
 
-export const CLIENT_OUTDATED = 'PancakeSlicer got an update!';
+export const CLIENT_OUTDATED = 'Drape got an update!';
 
 function checked(doc: LibraryRecords): LibraryRecords {
   if (typeof (doc as { schema?: unknown } | null)?.schema === 'number' && doc.schema > LIBRARY_SCHEMA) throw new Error(CLIENT_OUTDATED);

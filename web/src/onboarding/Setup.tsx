@@ -62,11 +62,11 @@ function Welcome() {
   return ready
     ? <Frame step="welcome" title="Want a quick 1-minute tour?">
       <div className="setup-welcome">
-        <p>Take a quick look at what makes PancakeSlicer special: smooth curved tops, dynamic profiles, and projects that remember every version!</p>
+        <p>Take a quick look at what makes Drape special: smooth curved tops, dynamic profiles, and projects that remember every version!</p>
         <div className="setup-welcome-actions"><button type="button" className="btn-ghost" onClick={() => send({ type: 'CLOSE' })}>Not now</button><Next label="Start tour" /></div>
       </div>
     </Frame>
-    : <Frame step="welcome" title="Welcome to PancakeSlicer!">
+    : <Frame step="welcome" title="Welcome to Drape!">
       <div className="setup-welcome">
         <p>Let's pick your printer and filaments—it only takes about a minute!</p>
         <div className="setup-welcome-actions">{TOUR_PAGES > 0 && <button type="button" className="btn-ghost" onClick={() => send({ type: 'NEXT' })}>Show me around</button>}<Next label="Set up printer" onClick={() => send({ type: 'SKIP' })} /></div>

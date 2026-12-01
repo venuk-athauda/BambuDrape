@@ -21,10 +21,10 @@ export function AboutContent({ info }: { info: BuildInfo }) {
 
 export default function About({ close }: { close: () => void }) {
   const info = useBuildInfo();
-  return <Modal size="m" label="About PancakeSlicer" onClose={close}>
-    <ModalTitle title="About PancakeSlicer" onClose={close} />
+  return <Modal size="m" label="About Drape" onClose={close}>
+    <ModalTitle title="About Drape" onClose={close} />
     <ModalBody>
-      <div className="about-head"><img src={appUrl('/logo.svg')} width={56} height={56} alt="" /><div><strong>PancakeSlicer</strong><span>v{APP_VERSION}</span></div></div>
+      <div className="about-head"><img src={appUrl('/logo.svg')} width={56} height={56} alt="" /><div><strong>Drape</strong><span>v{APP_VERSION}</span></div></div>
       <AboutContent info={info} />
       {info.state === 'loading' && <p role="status">Loading…</p>}
       {info.state === 'failed' && <p role="alert">Oops! Couldn't load build info from the slicing service.</p>}

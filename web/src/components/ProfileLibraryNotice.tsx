@@ -60,7 +60,7 @@ export function ProfileLibraryNotice() {
   const said = notices.map((n) => <div key={n.code} className="profile-library-notice" role="alert" data-library-notice={n.code}><div><strong>{n.message}</strong></div></div>);
   if (!error) return <>{said}<LibrarySaveStatus/></>;
   if (error === CLIENT_OUTDATED) return <>{said}<div className="profile-library-notice" role="alert">
-    <div><strong>PancakeSlicer got an update!</strong><button type="button" className="btn" onClick={() => location.reload()}>Reload</button></div>
+    <div><strong>Drape got an update!</strong><button type="button" className="btn" onClick={() => location.reload()}>Reload</button></div>
   </div></>;
   return <>{said}<div className="profile-library-notice" role="alert">
     <div><strong>Oops! Couldn't read your profile library</strong><button type="button" className="btn" onClick={() => void loadCatalog()}>Retry</button></div>

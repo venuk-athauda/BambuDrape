@@ -1,9 +1,9 @@
 {
-  "name": "pancakeslicer-desktop",
-  "productName": "PancakeSlicer",
+  "name": "drape-desktop",
+  "productName": "Drape",
   "version": "0.4.2",
   "private": true,
-  "description": "PancakeSlicer desktop with a local slicing service and native engine",
+  "description": "Drape desktop with a local slicing service and native engine",
   "author": "Zimeng Xiong",
   "license": "AGPL-3.0-only",
   "main": "out/main.js",
@@ -26,9 +26,9 @@
     "electron@45.2.1": true
   },
   "build": {
-    "appId": "com.pancakeslicer.desktop",
-    "productName": "PancakeSlicer",
-    "artifactName": "PancakeSlicer-${version}-${os}-${arch}.${ext}",
+    "appId": "com.drape.desktop",
+    "productName": "Drape",
+    "artifactName": "Drape-${version}-${os}-${arch}.${ext}",
     "directories": {
       "output": "dist",
       "buildResources": "build"
@@ -97,7 +97,7 @@
       ],
       "category": "Graphics",
       "icon": "build/icon.png",
-      "executableName": "pancakeslicer",
+      "executableName": "drape",
       "synopsis": "Non-planar 3D printing slicer",
       "maintainer": "Zimeng Xiong <zxzimeng@gmail.com>",
       "syncDesktopName": true
@@ -112,6 +112,6 @@
       ]
     }
   },
-  "homepage": "https://github.com/ZimengXiong/PancakeSlicer",
-  "desktopName": "pancakeslicer.desktop"
+  "homepage": "https://github.com/venuk-athauda/BambuDrape",
+  "desktopName": "drape.desktop"
 }

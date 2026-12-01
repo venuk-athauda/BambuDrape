@@ -129,7 +129,7 @@ async function handle(request: Request): Promise<Response> {
     const key = sample?.doc.objects[0]?.source;
     return (key && sampleAsset(key)) || missing();
   }
-  if (path === 'about') return json({ name: 'PancakeSlicer Demo', version: 'Client-side demo', source_url: GITHUB_URL, source_configured: true, license: 'AGPL-3.0', revision: (await engine()).health.server_revision });
+  if (path === 'about') return json({ name: 'Drape Demo', version: 'Client-side demo', source_url: GITHUB_URL, source_configured: true, license: 'AGPL-3.0', revision: (await engine()).health.server_revision });
   const s = await state();
   if (path === 'resolve' || path === 'slot-offer') {
     const run = path === 'resolve' ? hooks.resolve : hooks.slotOffer;

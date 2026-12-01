@@ -6,6 +6,7 @@ import './styles/primitives.css';
 import './app.css';
 import './mobile.css';
 import './components/controls.css';
+import './styles/drape.css';
 import { registerServiceWorker } from './sw';
 
 const root = document.getElementById('root')!;
@@ -16,6 +17,6 @@ const main = import('./main');
 main.catch(() => {});
 checkBrowserSupport().then(() => {
   main.then((m) => m.start(), () => showBrowserNotice(root,
-    'Oops! PancakeSlicer couldn\'t finish loading. Check your internet connection and reload the page.', 'Oops! Couldn\'t start PancakeSlicer'));
+    'Oops! Drape couldn\'t finish loading. Check your internet connection and reload the page.', 'Oops! Couldn\'t start Drape'));
 }, (error: unknown) => showBrowserNotice(root,
   unsupportedBrowserMessage(error instanceof Error ? error.message : String(error))));

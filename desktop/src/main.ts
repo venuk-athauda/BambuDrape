@@ -31,9 +31,9 @@ let quitReady = false;
 let closing = false;
 let deviceUi: { origin: string; apiOrigin: string; sockets: string[] } | null = null;
 
-const STARTING_PAGE = '<!doctype html><title>PancakeSlicer</title><body style="margin:0;height:100vh;display:flex;'
+const STARTING_PAGE = '<!doctype html><title>Drape</title><body style="margin:0;height:100vh;display:flex;'
   + 'align-items:center;justify-content:center;background:#363636;color:#d0d0d0;font:15px system-ui,sans-serif;'
-  + 'user-select:none;cursor:default">PancakeSlicer is starting…</body>';
+  + 'user-select:none;cursor:default">Drape is starting…</body>';
 
 
 
@@ -52,7 +52,7 @@ app.commandLine.appendSwitch('disable-features',
 // Projects live in the OS app-data dir under the product's name. Data from builds that used "OrcaSlicer Web" moves
 // over once, before anything opens it. Walks and scratch runs use their own profile.
 function productUserData(): string {
-  const appData = app.getPath('appData'), current = path.join(appData, 'PancakeSlicer'), old = path.join(appData, 'OrcaSlicer Web');
+  const appData = app.getPath('appData'), current = path.join(appData, 'Drape'), old = path.join(appData, 'OrcaSlicer Web');
   if (!fs.existsSync(current) && fs.existsSync(old)) fs.renameSync(old, current);
   fs.rmSync(path.join(appData, 'OrcaSlicer Web Cache'), { recursive: true, force: true });
   return current;
@@ -63,7 +63,7 @@ app.setPath('userData', process.env.ORCA_DESKTOP_USER_DATA ?? productUserData())
 
 const originalUserData = app.getPath('userData');
 const originalSessionData = app.getPath('sessionData');
-const sessionCacheRoot = path.join(app.getPath('appData'), 'PancakeSlicer Cache');
+const sessionCacheRoot = path.join(app.getPath('appData'), 'Drape Cache');
 let ownedSessionDirectory: { path: string; dev: number; ino: number } | null = null;
 
 function cleanSessionDirectory() {
@@ -152,7 +152,7 @@ async function readLaunchModels(after: number) {
       } finally { await handle.close(); }
     } catch (e) { errors.push(`${file}: ${e instanceof Error ? e.message : String(e)}`); }
   }
-  if (errors.length) dialog.showErrorBox('PancakeSlicer', `Oops! Some model files couldn\'t be opened.\n${errors.join('\n')}`);
+  if (errors.length) dialog.showErrorBox('Drape', `Oops! Some model files couldn\'t be opened.\n${errors.join('\n')}`);
   return { id, files };
 }
 
@@ -189,19 +189,19 @@ async function bundleIdentity(web: string, engine: string): Promise<BundleIdenti
   const expected = JSON.parse(fs.readFileSync(path.join(engine, 'COMPONENTS.json'), 'utf8')) as BundleIdentity;
   const webIdentity = JSON.parse(fs.readFileSync(path.join(web, 'COMPONENTS.json'), 'utf8')) as BundleIdentity;
   for (const key of ['client_source', 'server_source', 'native_source'] as const) {
-    if (!/^[a-f0-9]{40}$/.test(expected[key]) || expected[key] !== webIdentity[key]) throw new Error('Oops! This app bundle is missing some build info or looks corrupted. Try reinstalling PancakeSlicer.');
+    if (!/^[a-f0-9]{40}$/.test(expected[key]) || expected[key] !== webIdentity[key]) throw new Error('Oops! This app bundle is missing some build info or looks corrupted. Try reinstalling Drape.');
   }
-  if (fs.readFileSync(path.join(web, 'REVISION.txt'), 'utf8').trim() !== expected.client_source) throw new Error('Oops! The bundled web interface doesn\'t match this app version. Try reinstalling PancakeSlicer.');
+  if (fs.readFileSync(path.join(web, 'REVISION.txt'), 'utf8').trim() !== expected.client_source) throw new Error('Oops! The bundled web interface doesn\'t match this app version. Try reinstalling Drape.');
   const hashes = await Promise.all(([
     [`orca-webapp-server${EXE}`, 'server_binary_sha256'], [`nonplanar_slice_tool${EXE}`, 'native_binary_sha256'],
     ['surface-manifest.json', 'native_manifest_sha256'], ['artifact-qualification.ready', 'native_qualification_sha256'],
     ['support-fins/support-fins.mjs', 'support_fins_sha256'],
   ] as const).map(async ([name, key]) => /^[a-f0-9]{64}$/.test(expected[key]) && await fileHash(path.join(engine, name)) === expected[key]));
   if (WINDOWS) hashes.push(typeof expected.server_guard_sha256 === 'string' && /^[a-f0-9]{64}$/.test(expected.server_guard_sha256) && await fileHash(path.join(engine, SERVER_GUARD)) === expected.server_guard_sha256);
-  if (!hashes.every(Boolean)) throw new Error('Oops! One of the app\'s bundled files looks modified or corrupted. Try reinstalling PancakeSlicer.');
-  if (!/^[a-f0-9]{64}$/.test(expected.native_resources_sha256)) throw new Error('Oops! Required app resources are missing from this installation. Try reinstalling PancakeSlicer.');
+  if (!hashes.every(Boolean)) throw new Error('Oops! One of the app\'s bundled files looks modified or corrupted. Try reinstalling Drape.');
+  if (!/^[a-f0-9]{64}$/.test(expected.native_resources_sha256)) throw new Error('Oops! Required app resources are missing from this installation. Try reinstalling Drape.');
   const schemas = JSON.parse(fs.readFileSync(path.join(engine, 'schemas.json'), 'utf8')) as Record<string, number>;
-  if (!Object.keys(schemas).length || !Object.values(schemas).every((v) => Number.isInteger(v) && v > 0)) throw new Error('Oops! Bundled server configuration files are missing. Try reinstalling PancakeSlicer.');
+  if (!Object.keys(schemas).length || !Object.values(schemas).every((v) => Number.isInteger(v) && v > 0)) throw new Error('Oops! Bundled server configuration files are missing. Try reinstalling Drape.');
   return { ...expected, schemas };
 }
 
@@ -253,7 +253,7 @@ function diagnostics() {
       return log.trimEnd().split('\n').slice(-DIAGNOSTIC_LOG_LINES).join('\n');
     } catch { return '(missing)'; }
   };
-  const text = `PancakeSlicer v${app.getVersion()}\n${systemLine()}\n\n`
+  const text = `Drape v${app.getVersion()}\n${systemLine()}\n\n`
     + `--- server.log (last ${DIAGNOSTIC_LOG_LINES} lines) ---\n${tail('server.log')}\n\n`
     + `--- server.prev.log (last ${DIAGNOSTIC_LOG_LINES} lines) ---\n${tail('server.prev.log')}`;
   return '```\n' + text.split(os.homedir()).join('~') + '\n```';
@@ -261,7 +261,7 @@ function diagnostics() {
 
 function reportProblem() {
   const query = new URLSearchParams({ template: 'bug.yml', version: `v${app.getVersion()}`, os: OPERATING_SYSTEM });
-  void shell.openExternal(`https://github.com/ZimengXiong/PancakeSlicer/issues/new?${query}`);
+  void shell.openExternal(`https://github.com/venuk-athauda/BambuDrape/issues/new?${query}`);
 }
 
 function probePort(port: number): Promise<number> {
@@ -301,7 +301,7 @@ async function startServer(): Promise<string> {
   env.ORCA_DESKTOP_READY_NONCE = nonce;
   env.ORCA_WEB_BEARER_TOKEN = ACCESS_TOKEN;
   delete env.ORCA_WEB_SOURCE_ARCHIVE;
-  env.ORCA_WEB_SOURCE_URL = 'https://github.com/ZimengXiong/PancakeSlicer';
+  env.ORCA_WEB_SOURCE_URL = 'https://github.com/venuk-athauda/BambuDrape';
   delete env.ORCA_BUILD_REVISION;
   delete env.ORCA_BUILD_IMAGE;
 
@@ -371,7 +371,7 @@ async function fail(message: string) {
   if (quitting) return;
   quitting = true;
   await stopServer();
-  dialog.showErrorBox('PancakeSlicer', message);
+  dialog.showErrorBox('Drape', message);
   app.exit(1);
 }
 
@@ -526,7 +526,7 @@ function restrictNetwork(target: Electron.Session, appContents?: Electron.WebCon
     }
     const local = url.origin === origin;
     const update = url.protocol === 'https:' && url.hostname === 'api.github.com'
-      && url.pathname === '/repos/ZimengXiong/PancakeSlicer/releases' && url.search === '?per_page=30';
+      && url.pathname === '/repos/venuk-athauda/BambuDrape/releases' && url.search === '?per_page=30';
     const embedded = ['blob:', 'data:', 'devtools:'].includes(url.protocol);
     const allow = (initiatorOrigin === undefined || initiatorOrigin === origin)
       && !hasParentFrame(details) && (local || update || embedded);
@@ -568,7 +568,7 @@ async function start() {
     minWidth: 800,
     minHeight: 600,
     show: false,
-    title: 'PancakeSlicer',
+    title: 'Drape',
     autoHideMenuBar: true,
     backgroundColor: '#363636',
     webPreferences: { session: rendererSession, preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false },
@@ -619,7 +619,7 @@ async function start() {
   contents.setWindowOpenHandler(({ url: target }) => {
     const url = new URL(target);
     if (url.origin === origin && (url.pathname.startsWith('/help/') || ['/licence.txt', '/third-party-licences.txt'].includes(url.pathname))) {
-      const title = url.pathname.startsWith('/help/') ? 'PancakeSlicer user guide' : 'PancakeSlicer licences';
+      const title = url.pathname.startsWith('/help/') ? 'Drape user guide' : 'Drape licences';
       const guide = new BrowserWindow({ width: 1000, height: 800, title,
         webPreferences: { session: rendererSession, contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false } });
       guide.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
@@ -682,7 +682,7 @@ async function prepareQuit() {
     quitting = false;
     closing = false;
     win?.setEnabled(true);
-    dialog.showErrorBox('PancakeSlicer', e instanceof Error ? e.message : String(e));
+    dialog.showErrorBox('Drape', e instanceof Error ? e.message : String(e));
   } finally {
     if (timer) clearTimeout(timer);
   }

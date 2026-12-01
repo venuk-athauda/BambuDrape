@@ -19,13 +19,13 @@
      "key": "position",
      "vector": true,
      "label": "Position",
-     "tooltip": "Extruder position at the start of the custom G-code block. Update this variable if your custom G-code moves the toolhead so PancakeSlicer knows where to resume from."
+     "tooltip": "Extruder position at the start of the custom G-code block. Update this variable if your custom G-code moves the toolhead so Drape knows where to resume from."
     },
     {
      "key": "e_retracted",
      "vector": true,
      "label": "Retraction",
-     "tooltip": "Retraction state at the start of the custom G-code block. Update this variable if your custom G-code moves the extruder so PancakeSlicer primes the right amount when resuming."
+     "tooltip": "Retraction state at the start of the custom G-code block. Update this variable if your custom G-code moves the extruder so Drape primes the right amount when resuming."
     },
     {
      "key": "e_restart_extra",

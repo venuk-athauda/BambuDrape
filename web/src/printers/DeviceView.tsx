@@ -286,7 +286,7 @@ function OfflinePanel({ printer, name, cover }: { printer: string; name: string;
     <header className="device-head"><PrinterRender cover={cover} /><div><h1>{name}</h1>
       <RecordProblem kind="machine" id={printer}/>
       <p className="device-offline-line"><span className="status-text" data-tone="offline">Not connected</span>{enabled ? <button type="button" className="btn-ghost device-connect" onClick={() => openConnection(printer)}>Connect</button>
-        : <span className="device-network-off">Printer connections are switched off on this PancakeSlicer service right now.</span>}</p></div></header>
+        : <span className="device-network-off">Printer connections are switched off on this Drape service right now.</span>}</p></div></header>
     <SlotsCard printer={printer} live={false}/>
     <NozzlesCard printer={printer}/>
   </div>;

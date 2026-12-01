@@ -3,7 +3,7 @@ import { useSyncExternalStore } from 'react';
 import { APP_VERSION as current } from './build-info';
 import { toast } from './state/store';
 
-const REPO = 'ZimengXiong/PancakeSlicer';
+const REPO = 'venuk-athauda/BambuDrape';
 const RELEASES = `https://github.com/${REPO}/releases`;
 const EVERY_MS = 6 * 3600_000;
 const SEEN = 'pancake.update.seen', DEMO = 'pancake.update.demo';

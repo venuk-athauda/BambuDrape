@@ -5,7 +5,7 @@ import { readHealth } from './api/health';
 import { SEP } from './separator';
 
 export const APP_VERSION = version;
-export const GITHUB_URL = 'https://github.com/ZimengXiong/PancakeSlicer';
+export const GITHUB_URL = 'https://github.com/venuk-athauda/BambuDrape';
 
 export type BuildAbout = { version: string; revision: string; image: string; license: string; source_url: string; source_configured: boolean; source_sha256: string };
 export interface BuildInfo { state: 'loading' | 'ready' | 'failed'; about?: BuildAbout; engine?: string; engineSha?: string }
@@ -30,7 +30,7 @@ export function useBuildInfo(): BuildInfo {
 
 export const shortSha = (sha?: string) => sha?.slice(0, 7);
 export function buildLine(i: BuildInfo): string {
-  return [`PancakeSlicer v${APP_VERSION}`, i.about?.revision && `build ${shortSha(i.about.revision)}`,
+  return [`Drape v${APP_VERSION}`, i.about?.revision && `build ${shortSha(i.about.revision)}`,
     i.engine && `engine ${i.engine}${i.engineSha ? ` ${shortSha(i.engineSha)}` : ''}`].filter(Boolean).join(SEP);
 }
 
