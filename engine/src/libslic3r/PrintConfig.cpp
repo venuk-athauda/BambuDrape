@@ -5394,6 +5394,8 @@ void PrintConfigDef::init_fff_params()
     def->tooltip  = L("Flow of the curved top shells by surface slope, at 0, 10, 20, 30 and 40°, interpolated between and held beyond "
                       "40°. A tilted bead wets the layer below differently from a level one. Calibration > Non-planar > Tilted-bead "
                       "flow measures these values."
+                      " Applies to curved top shells only, so it needs Non-planar mode: Manual with Curved top shells set. Curved tops "
+                      "mode bends the flat layers instead of printing shells and ignores this setting."
                       " Default: 1, 1, 1, 1, 1. Unit: unitless multipliers at 0/10/20/30/40 degrees. Auto retains this "
                       "setting.");
     def->min      = 0.5;
@@ -5409,9 +5411,10 @@ void PrintConfigDef::init_fff_params()
                       "a slope covers a narrower strip of ground than a level one, by the cosine of the "
                       "slope measured across the direction of travel. The volume model charges width times "
                       "vertical height times horizontal run, which leaves that cosine out and over-extrudes "
-                      "on slopes -- about 15% at 30 degrees. This applies the cosine directly. Off by "
-                      "default: it has not been checked against a printed part, so measure with Calibration "
-                      "> Non-planar > Tilted-bead flow before trusting either.");
+                      "on slopes -- about 15% at 30 degrees. This applies the cosine directly. Like the table, "
+                      "it reaches only curved top shells, so it needs Non-planar mode: Manual with Curved top "
+                      "shells set. Off by default: it has not been checked against a printed part, so measure "
+                      "with Calibration > Non-planar > Tilted-bead flow before trusting either.");
     def->mode     = comAdvanced;
     def->set_default_value(new ConfigOptionBool(false));
 

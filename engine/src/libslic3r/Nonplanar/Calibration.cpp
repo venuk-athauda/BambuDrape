@@ -39,6 +39,7 @@ constexpr double PadHeight = 1.0;
 constexpr double PadFlange = 1.0;
 constexpr double ConeApexRadius = 1.5;
 constexpr double PatchLength = 5., PatchWidth = 7., PatchCrown = 0.25;
+constexpr int    TiltFlowShells = 3;
 constexpr double DomeRadius = 5., DomeHeight = 3., SaddleHalf = 5., SaddleAmplitude = 1.;
 constexpr double FitMargin = 0.2;
 constexpr double TouchMargin = 0.05;
@@ -563,7 +564,11 @@ Plate make_plate(Test test, const DynamicPrintConfig &config, const HeadEnvelope
         const BoundingBoxf3 box = object.mesh.bounding_box();
         object.mesh.translate(-float(box.center().x()), -float(box.center().y()), -float(box.min.z()));
         object.center = at[cells.empty() ? i : size_t(cells[i])];
-        object.config.set_key_value("nonplanar_mode", new ConfigOptionEnum<NonplanarMode>(NonplanarMode::Auto));
+        if (test == Test::TiltFlow) {
+            object.config.set_key_value("nonplanar_mode", new ConfigOptionEnum<NonplanarMode>(NonplanarMode::Manual));
+            object.config.set_key_value("nonplanar_top_shells", new ConfigOptionInt(TiltFlowShells));
+        } else
+            object.config.set_key_value("nonplanar_mode", new ConfigOptionEnum<NonplanarMode>(NonplanarMode::Auto));
         object.config.set_key_value("ironing_type", new ConfigOptionEnum<IroningType>(IroningType::NoIroning));
         object.config.set_key_value("nonplanar_ironing", new ConfigOptionBool(false));
     }
