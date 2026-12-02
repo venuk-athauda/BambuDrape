@@ -454,3 +454,89 @@
   padding-top: 3px;
   border-top: .5px solid color-mix(in srgb, var(--warn) 30%, transparent);
 }
+
+/* ── sidebar: hierarchy and affordance ──────────────────────────────── */
+
+/* Collapsible section headers (Printer, Print settings). */
+.orca-parity .rail-fold {
+  font: var(--t-title);
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--ink-2);
+  padding: 6px 2px;
+  border-radius: 7px;
+  background: transparent;
+  box-shadow: none;
+  transition: color var(--dur-1) var(--ease);
+}
+.orca-parity .rail-fold:hover { color: var(--ink); background: transparent; }
+
+/* Group headings inside a section (Layer height, Seam, Precision …).
+   These carried almost no weight before, so the sidebar read as one long list. */
+.orca-parity .optgroup-head {
+  font: var(--t-label);
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  background: transparent;
+  box-shadow: none;
+  padding: 14px 2px 5px;
+  margin-top: 2px;
+  border-top: .5px solid var(--line);
+  border-radius: 0;
+}
+.orca-parity .optgroup-head:first-of-type { border-top: 0; padding-top: 4px; }
+
+/* Option rows: room to breathe, and a hover target. */
+.orca-parity .form-row,
+.orca-parity .ol-row {
+  border-radius: 8px;
+  padding-inline: 4px;
+  transition: background var(--dur-1) var(--ease);
+}
+.orca-parity .form-row:hover { background: color-mix(in srgb, var(--ink) 4%, transparent); }
+
+.orca-parity .opt-label-text {
+  font: var(--t-body);
+  color: var(--ink-2);
+  letter-spacing: 0;
+}
+.orca-parity .label-tip { text-decoration: none; border-bottom: .5px dotted var(--line-strong); }
+
+/* Checkboxes were plain squares; give them a real checked state. */
+.orca-parity .control-check {
+  width: 17px; height: 17px;
+  border: 0;
+  border-radius: 5px;
+  background: var(--control-bg);
+  box-shadow: var(--specular), inset 0 0 0 .5px var(--line-strong);
+  color: transparent;
+  font-size: 11px;
+  line-height: 17px;
+  text-align: center;
+  transition: background var(--dur-1) var(--ease), box-shadow var(--dur-1) var(--ease);
+}
+.orca-parity .control-check:hover { box-shadow: var(--specular), inset 0 0 0 1px var(--accent); }
+.orca-parity .control-check[aria-checked='true'],
+.orca-parity .control-check.on {
+  background: linear-gradient(180deg, var(--accent-strong), var(--accent));
+  color: #fff;
+  box-shadow: var(--specular-strong), 0 1px 5px rgb(110 106 244 / .4);
+}
+
+/* Layer-height pills: make the unselected ones read as a set. */
+.orca-parity .page-tab:not(.active):not(.on) { opacity: .82; }
+
+/* The "not in this engine build" hint under a field. */
+.orca-parity .field-reset { opacity: .6; transition: opacity var(--dur-1) var(--ease); }
+.orca-parity .field-reset:hover { opacity: 1; }
+
+/* Small icon buttons in the rail. */
+.orca-parity .rail-act {
+  background: transparent;
+  box-shadow: none;
+  border-radius: 7px;
+  opacity: .62;
+  transition: opacity var(--dur-1) var(--ease), background var(--dur-1) var(--ease);
+}
+.orca-parity .rail-act:hover:not(:disabled) { opacity: 1; background: var(--hover); box-shadow: none; }
