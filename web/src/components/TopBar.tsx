@@ -35,6 +35,7 @@ import { Glyph } from './Glyph';
 import { PrintingChip } from '../printers/PrintingChip';
 import { sliceAndCompare } from '../compare';
 import { sliceAllMethods, useMethods } from '../methods';
+import { sliceBlock } from '../slice-gate';
 import { settingsChangedSinceSlice } from '../compare-settings';
 import { useMachine } from '../flow/fsm';
 import { choicePending, OFFER_UNDECIDED, projectSlots } from '../flow/project-slots';
@@ -217,6 +218,7 @@ export function TabBar() {
   const progress = busy ? { '--p': `${Math.round(job.pct)}%` } as CSSProperties : undefined;
   const allSlice = wide && plates && sliceMode === 'Slice all';
   const methods = useMethods(), changed = useStore(settingsChangedSinceSlice) && !methods;
+  const block = useStore(sliceBlock);
   const compareSlice = () => { sliceAndCompare(slice); setState({ tab: 'preview' }); };
   const sliceMethods: MenuEntry = {label: 'Slice all methods', action: () => void sliceAllMethods(), disabled: !hasObjects || !printer || busy || !!outside};
   const allExport = wide && plates && exportMode === 'all';
@@ -248,12 +250,15 @@ export function TabBar() {
       <div className="tabbar-actions">
         <PrintingChip/>
         {undecided && !DEMO && <span className="demo-result-notice" role="note" data-offer-undecided>{OFFER_UNDECIDED}</span>}
+        {block && !DEMO && <span className="demo-result-notice slice-block" role="note" data-slice-blocked title={block.hint}>{block.reason}</span>}
         {DEMO ? <><span className="demo-result-notice" role="note">{NO_ENGINE}</span>
           <button className={sliceClass} disabled>{tier === 'phone' ? 'Slice' : 'Slice plate'}</button></> : <>
         {allSlice ? (
-          <button className={sliceClass} style={progress} disabled={!printer || busy} onClick={() => void sliceAll()}>Slice all</button>
+          <button className={sliceClass} style={progress} disabled={!printer || busy || !!block}
+            title={block ? `${block.reason} ${block.hint}` : undefined} onClick={() => void sliceAll()}>Slice all</button>
         ) : (
-          <button className={sliceClass} style={progress} disabled={!hasObjects || !printer || busy || !!outside} onClick={() => void slice()}>
+          <button className={sliceClass} style={progress} disabled={!hasObjects || !printer || busy || !!outside || !!block}
+            title={block ? `${block.reason} ${block.hint}` : undefined} onClick={() => void slice()}>
             {tier === 'phone' ? 'Slice' : 'Slice plate'}
           </button>
         )}
