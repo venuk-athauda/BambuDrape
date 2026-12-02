@@ -10,8 +10,11 @@
 // still throws. Anything this cannot determine yields no block, so the button stays
 // enabled and behaviour is unchanged.
 
+import { sliceUsedSlots } from './printers/slot-check';
 import { methodSelectionProblem } from './profiles/capabilities';
 import { methodAvailability } from './profiles/method-context';
+import { slotFilaments } from './profiles/slots';
+import { recordOf } from './profiles/view';
 import { validateProfileSubmission } from './profiles/submission';
 import { effectiveConfig, type State } from './state/store';
 
@@ -90,6 +93,45 @@ function collect(s: State): SliceBlock[] {
     }
   } catch {
     // Availability could not be determined; do not block on a guess.
+  }
+
+  // 3. Filaments actually used must have compatible nozzle temperatures. The engine
+  //    (Print.cpp) refuses the slice otherwise, but only once a filament is genuinely
+  //    used -- so painting a second colour is what finally triggers it, and the error
+  //    never mentions painting. Mirrored here so the pairing is named up front.
+  try {
+    const print = effectiveConfig(s, 'process');
+    const optedOut = String(print.allow_mix_temp ?? '') === '1' || print.allow_mix_temp === true;
+    if (!optedOut) {
+      const names = slotFilaments(s);
+      const used = [...sliceUsedSlots(s)].filter((n) => n > 0).sort((a, b) => a - b);
+      // Filament temperatures are per-extruder lists ("220,220,220,..."), so Number()
+      // on the raw value is NaN. Take the first entry.
+      const first = (v: unknown) => Number(String(v ?? '').split(',')[0]);
+      const info = used.map((slot) => {
+        // sliceUsedSlots is 1-based; effectiveConfig indexes filaments from 0.
+        const c = effectiveConfig(s, 'filament', slot - 1);
+        return {
+          slot,
+          name: recordOf(s, 'filament', names[slot - 1] ?? '')?.name || `Slot ${slot}`,
+          temp: first(c.nozzle_temperature),
+          lo: first(c.nozzle_temperature_range_low),
+          hi: first(c.nozzle_temperature_range_high),
+        };
+      }).filter((f) => Number.isFinite(f.temp) && Number.isFinite(f.lo) && Number.isFinite(f.hi) && f.lo < f.hi);
+      for (const a of info) {
+        const clash = info.find((b) => b.slot !== a.slot && (a.temp < b.lo || a.temp > b.hi));
+        if (clash) {
+          blocks.push({
+            reason: `${a.name} at ${a.temp} \u00b0C is outside ${clash.name}'s recommended ${clash.lo}\u2013${clash.hi} \u00b0C.`,
+            hint: 'Use filaments with overlapping temperatures, or enable Remove mixed temperature restriction in Preferences.',
+          });
+          break;
+        }
+      }
+    }
+  } catch {
+    // Temperatures unreadable; leave it to the engine.
   }
 
   return blocks;
