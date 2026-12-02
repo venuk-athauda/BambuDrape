@@ -34,8 +34,13 @@ double max_land_depth(const MaterialColumns &columns, const HeadEnvelope &land, 
 {
     double     depth = -std::numeric_limits<double>::infinity();
     const int  steps = std::max(1, int(std::ceil((b - a).norm() / 0.1)));
+    // The HeadEnvelope overload of swept_clearance() calls prepare() internally, which
+    // transforms and sorts every box of the head model. A travel is stepped every 0.1mm,
+    // so preparing per step redid that work hundreds of times for one move. Prepare once.
+    const MaterialColumns::PreparedHead prepared = MaterialColumns::prepare(land);
     for (int k = 0; k < steps; ++k)
-        depth = std::max(depth, -columns.swept_clearance(a + (b - a) * (double(k) / steps), a + (b - a) * (double(k + 1) / steps), land));
+        depth = std::max(depth, -columns.swept_clearance(a + (b - a) * (double(k) / steps), a + (b - a) * (double(k + 1) / steps),
+                                                         prepared, std::numeric_limits<double>::infinity()));
     return depth;
 }
 
