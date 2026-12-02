@@ -5,8 +5,8 @@
     <link rel="icon" type="image/svg+xml" href="./logo.svg" />
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#181818" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0E0E11" />
+    <meta name="color-scheme" content="dark light" />
     <title>Drape</title>
     <!-- The startup reads, fetched while the scripts download rather than after they run (~3 s later on a slow link). -->
     <link rel="preload" href="./api/library" as="fetch" crossorigin />
@@ -16,11 +16,76 @@
     <link rel="preload" href="./api/folders" as="fetch" crossorigin />
     <link rel="preload" href="./api/healthz" as="fetch" crossorigin />
     <link rel="preload" href="./api/catalog/printers" as="fetch" crossorigin />
-    <style>html,body{margin:0;background:#383536;color:#F6F3F4;font:400 14px/20px system-ui,-apple-system,"Segoe UI",sans-serif}.boot{display:grid;place-items:center;height:100dvh;margin:0}</style>
+    <!-- Boot screen. Inline so it paints before any script or stylesheet downloads;
+         bootstrap.ts drives it through the real startup phases via window.__boot. -->
+    <style>
+      html,body{margin:0;background:#0E0E11;color:#F2F2F7;
+        font:400 14px/20px -apple-system,"SF Pro Text",system-ui,"Segoe UI",sans-serif}
+      @media (prefers-color-scheme: light){html,body{background:#EDEDF2;color:#15151A}}
+      .boot{display:grid;place-items:center;height:100dvh;margin:0}
+      .boot-card{display:flex;flex-direction:column;align-items:center;gap:18px;width:260px;text-align:center}
+      .boot-mark{width:64px;height:64px;border-radius:16px;animation:boot-breathe 2.4s ease-in-out infinite}
+      .boot-name{font:640 17px/22px inherit;letter-spacing:-.01em;margin:0}
+      .boot-track{width:100%;height:4px;border-radius:99px;overflow:hidden;
+        background:color-mix(in srgb,currentColor 14%,transparent)}
+      .boot-fill{height:100%;width:6%;border-radius:99px;
+        background:linear-gradient(90deg,#6E6AF4,#8A63F0);
+        transition:width .45s cubic-bezier(.32,.72,0,1)}
+      .boot-step{margin:0;min-height:18px;font-size:12px;line-height:18px;opacity:.68}
+      .boot-slow{margin:0;font-size:11px;line-height:16px;opacity:0;transition:opacity .4s ease}
+      .boot-slow.on{opacity:.55}
+      @keyframes boot-breathe{0%,100%{opacity:1}50%{opacity:.62}}
+      @media (prefers-reduced-motion: reduce){
+        .boot-mark{animation:none}.boot-fill{transition:none}
+      }
+    </style>
   </head>
   <body>
-    <div id="root"><p class="boot" role="status">Loading Drape…</p></div>
+    <div id="root">
+      <div class="boot" role="status" aria-live="polite">
+        <div class="boot-card">
+          <img class="boot-mark" src="./logo.svg" alt="" width="64" height="64" />
+          <p class="boot-name">Drape</p>
+          <div class="boot-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="6" aria-label="Startup progress">
+            <div class="boot-fill" id="boot-fill"></div>
+          </div>
+          <p class="boot-step" id="boot-step">Starting up…</p>
+          <p class="boot-slow" id="boot-slow">First run builds the profile library — this takes a moment.</p>
+        </div>
+      </div>
+    </div>
     <noscript>Drape requires JavaScript. Enable it and reload the page.</noscript>
+    <script>
+      // Minimal boot-screen API. bootstrap.ts reports each real phase; nothing here
+      // invents progress, so a stalled bar means genuinely stalled work.
+      (function () {
+        var fill = document.getElementById('boot-fill');
+        var step = document.getElementById('boot-step');
+        var slow = document.getElementById('boot-slow');
+        var bar = fill && fill.parentElement;
+        var started = Date.now();
+        // After 6s the startup is slower than usual; explain rather than leave it blank.
+        var timer = setTimeout(function () { if (slow) slow.className = 'boot-slow on'; }, 6000);
+        window.__boot = {
+          set: function (pct, label) {
+            if (!fill) return;
+            var v = Math.max(0, Math.min(100, pct));
+            fill.style.width = v + '%';
+            if (bar) bar.setAttribute('aria-valuenow', String(Math.round(v)));
+            if (label && step) step.textContent = label;
+          },
+          fail: function (label) {
+            clearTimeout(timer);
+            if (step) step.textContent = label;
+            if (fill) fill.style.background = '#FF453A';
+          },
+          done: function () {
+            clearTimeout(timer);
+            window.__bootMs = Date.now() - started;
+          },
+        };
+      })();
+    </script>
     <script type="module" src="/src/bootstrap.ts"></script>
   </body>
 </html>
