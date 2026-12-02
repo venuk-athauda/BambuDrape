@@ -8,6 +8,7 @@ import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { CameraViews } from './CameraViews';
 import { TransformControls } from 'three/examples/jsm/controls/TransformControls.js';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { selectionValues } from '../profiles/view';
 import { effectiveConfig, getState, isSelected, markStale, selectionOf, toggleSelection, printerPreset, setPaint, setState, subscribeStore, updateInstance, updateObject, updateVolume, useStore, type CutConnector, type Instance, type PlateObject, type SeamMode, type State, type Volume, type VolumeType } from '../state/store';
 import { HOVER_COLOR, SELECTION_COLOR, SelectionBounds, selectedSurface } from './selectionVisual';
@@ -72,12 +73,25 @@ export default function Plater3D() {
     const renderer = new THREE.WebGLRenderer({ canvas: takeProbedCanvas(), antialias: true, preserveDrawingBuffer: true });
     renderer.setClearColor(sceneColors().background);
     renderer.localClippingEnabled = true;
+    // Filmic response instead of clipping to white, so highlights on a curved top roll
+    // off the way a photograph would rather than flattening into a blown-out patch.
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
     el.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.add(new THREE.HemisphereLight(0xffffff, 0x737373, 1.15));
-    const key = new THREE.DirectionalLight(0xffffff, 2.1);
-    const fill = new THREE.DirectionalLight(0xffffff, 0.8);
+    // Image-based lighting. A MeshStandardMaterial with no environment has nothing to
+    // reflect, so it resolves to flat shaded colour however the lights are arranged;
+    // this is what made parts look like diagrams. RoomEnvironment ships with three and
+    // needs no asset download.
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environment = environment;
+    pmrem.dispose();
+    // Direct lights are pulled back because the environment now carries the base fill.
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x737373, 0.32));
+    const key = new THREE.DirectionalLight(0xffffff, 1.25);
+    const fill = new THREE.DirectionalLight(0xffffff, 0.42);
     scene.add(key, fill);
     const keyFrom = new THREE.Vector3(-0.55, 0.6, 0.6).normalize(), fillFrom = new THREE.Vector3(0.65, -0.35, 0.45).normalize();
     const lights = (camera: THREE.Camera) => {
@@ -228,7 +242,17 @@ export default function Plater3D() {
     };
     scene.add(viewExtras);
     const surfaceTint = new THREE.MeshBasicMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
-    const overhangTint = new THREE.MeshBasicMaterial({ color: 0xc70000, transparent: true, opacity: 0.5, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+    // Overhang severity bands. overhangFacets()'s predicate is normal.z < -cos(deg), so a
+    // LARGER angle matches a superset: shallower overhangs are included. Severity therefore
+    // rises as the angle shrinks, and the widest band must be drawn first so the worst
+    // faces end up painted on top.
+    const overhangBand = (color: number, opacity: number) =>
+      new THREE.MeshBasicMaterial({ color, opacity, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+    const overhangBands = [
+      { plus: 30, mat: overhangBand(0xffc14d, 0.38) },  // shallow: usually prints clean
+      { plus: 15, mat: overhangBand(0xff7a29, 0.48) },  // steep: expect some droop
+      { plus: 0,  mat: overhangBand(0xe02020, 0.62) },  // past the support threshold
+    ];
     const outlineLine = new THREE.LineBasicMaterial({ color: SELECTION_COLOR });
     const wireLine = new THREE.LineBasicMaterial({ color: 0x1a1a1a, transparent: true, opacity: 0.45 });
     const extrasCache = new Map<string, THREE.BufferGeometry>();
@@ -254,8 +278,14 @@ export default function Plater3D() {
           if (opt.overhang) {
             const deg = Number(objectValues(s, o.id).values.support_threshold_angle) || 30;
             const normal = new THREE.Matrix3().getNormalMatrix(m);
-            put(`oh:${o.geometry.uuid}:${deg}:${normal.elements.map((e) => e.toFixed(4)).join()}`,
-              () => overhangGeometry(o.geometry, overhangFacets(o.geometry, normal, deg)!), (g) => new THREE.Mesh(g, overhangTint));
+            const nkey = normal.elements.map((e) => e.toFixed(4)).join();
+            for (const band of overhangBands) {
+              const at = Math.min(deg + band.plus, 89);
+              const allow = overhangFacets(o.geometry, normal, at);
+              if (!allow) continue;
+              put(`oh${band.plus}:${o.geometry.uuid}:${at}:${nkey}`,
+                () => overhangGeometry(o.geometry, allow), (g) => new THREE.Mesh(g, band.mat));
+            }
           }
           if (opt.wireframe) put(`wf:${o.geometry.uuid}`, () => new THREE.WireframeGeometry(o.geometry), (g) => new THREE.LineSegments(g, wireLine));
           if (opt.outline && selectedSurface(s.selected, o.id, inst.id)) {
@@ -346,7 +376,7 @@ export default function Plater3D() {
         if (state !== 'outside' && !nonprintable && selected) c.lerp(WHITE, 0.2);
         else if (state !== 'outside' && !nonprintable && hovered) c.lerp(WHITE, 0.1);
         if (state === 'outside') c.lerp(OUTSIDE, 0.7);
-        m = new THREE.MeshStandardMaterial({ color: c, emissive: selected || hovered ? 0xffffff : 0, emissiveIntensity: selected ? 0.05 : 0.03, roughness: 0.55, metalness: 0.05, transparent: placeholder || ghost || xray, clippingPlanes: sectionView().ratio > 0 ? [sectionPlane] : null,
+        m = new THREE.MeshStandardMaterial({ color: c, emissive: selected || hovered ? 0xffffff : 0, emissiveIntensity: selected ? 0.05 : 0.03, roughness: 0.74, metalness: 0.0, envMapIntensity: 0.85, transparent: placeholder || ghost || xray, clippingPlanes: sectionView().ratio > 0 ? [sectionPlane] : null,
           polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
           opacity: placeholder ? 0.35 : ghost ? 0.4 : xray ? 0.25 : 1, depthWrite: !ghost && !xray, side: xray ? THREE.DoubleSide : THREE.FrontSide });
         materials.set(k, m);
