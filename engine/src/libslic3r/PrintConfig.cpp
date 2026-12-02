@@ -5401,6 +5401,20 @@ void PrintConfigDef::init_fff_params()
     def->mode     = comAdvanced;
     def->set_default_value(new ConfigOptionFloats{ 1., 1., 1., 1., 1. });
 
+    def = this->add("nonplanar_tilt_flow_geometric", coBool);
+    def->label    = L("Derive curved top flow from slope");
+    def->category = L("Quality");
+    def->tooltip  = L("Compute the curved-top flow correction from the surface geometry instead of the "
+                      "measured table above. Shell beads are spaced evenly along the surface, so a bead on "
+                      "a slope covers a narrower strip of ground than a level one, by the cosine of the "
+                      "slope measured across the direction of travel. The volume model charges width times "
+                      "vertical height times horizontal run, which leaves that cosine out and over-extrudes "
+                      "on slopes -- about 15% at 30 degrees. This applies the cosine directly. Off by "
+                      "default: it has not been checked against a printed part, so measure with Calibration "
+                      "> Non-planar > Tilted-bead flow before trusting either.");
+    def->mode     = comAdvanced;
+    def->set_default_value(new ConfigOptionBool(false));
+
     def = this->add("nonplanar_top_speed_factor", coPercent);
     def->label    = L("Curved top speed");
     def->category = L("Speed");
@@ -6782,6 +6796,17 @@ void PrintConfigDef::init_fff_params()
                      "With supports on, support only fills what the waves leave uncovered.");
     def->mode = comSimple;
     def->set_default_value(new ConfigOptionBool(true));
+
+    def = this->add("wave_overhangs_with_curved_tops", coBool);
+    def->label = L("Wave overhangs with curved tops");
+    def->category = L("Strength");
+    def->tooltip = L("Allow wave overhangs while the slicing method is Curved tops. The two features "
+                     "work on opposite faces -- curved tops reshape upward-facing shells, wave overhangs "
+                     "fill unsupported downward-facing ones -- so a part can be support-free on both. "
+                     "They are kept apart by default because the combination has not been print-tested; "
+                     "turn this on to try it and check the preview.");
+    def->mode = comAdvanced;
+    def->set_default_value(new ConfigOptionBool(false));
 
     def = this->add("wave_overhangs_instead_of_bridges", coBool);
     def->label = L("Use wave overhangs instead of bridges");

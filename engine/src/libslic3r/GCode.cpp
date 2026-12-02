@@ -9656,16 +9656,31 @@ void GCode::emit_conformal_moves(std::string &gcode, const ExtrusionPathConforma
     const double speed_scale = curved_top ? 0.01 * m_config.nonplanar_top_speed_factor.value : 1.;
     if (speed_scale > 1.)
         speed *= speed_scale;
+    const bool geometric_tilt = m_config.nonplanar_tilt_flow_geometric.value;
     if (const std::vector<double> &tilt_flow = m_config.nonplanar_tilt_flow.values;
         curved_top && m_conformal_surface != nullptr && m_conformal_points.size() == path.polyline.points.size() &&
-        std::any_of(tilt_flow.begin(), tilt_flow.end(), [](double f) { return f != 1.; }))
+        (geometric_tilt || std::any_of(tilt_flow.begin(), tilt_flow.end(), [](double f) { return f != 1.; })))
         for (size_t i = 0; i < m_conformal_points.size(); ++i) {
             const Vec2d g = m_conformal_surface->gradient(unscale(path.polyline.points[i].to_point()));
             if (std::isnan(g.x()) || std::isnan(g.y()))
                 continue;
-            const double t = std::clamp(Geometry::rad2deg(std::atan(g.norm())) / 10., 0., double(tilt_flow.size() - 1));
-            const size_t k = std::min(size_t(t), tilt_flow.size() - 1), k1 = std::min(k + 1, tilt_flow.size() - 1);
-            const float  f = float(tilt_flow[k] + (t - double(k)) * (tilt_flow[k1] - tilt_flow[k]));
+            float f;
+            if (geometric_tilt) {
+                // Shell beads are spaced evenly ALONG the surface (ShellPaths' AcrossStretch
+                // fills in a stretched frame), so one bead covers a strip of ground narrower
+                // than its width by cos(tilt measured across the travel direction). The volume
+                // model charges width * vertical height * horizontal run, which omits that
+                // cosine and over-extrudes on slopes. Apply it here.
+                const Points3 &pl = path.polyline.points;
+                Vec2d tang = unscale(pl[std::min(i + 1, pl.size() - 1)].to_point()) - unscale(pl[i > 0 ? i - 1 : 0].to_point());
+                tang = tang.squaredNorm() > 0. ? Vec2d(tang.normalized()) : Vec2d(1., 0.);
+                const double across = g.dot(Vec2d(-tang.y(), tang.x()));
+                f = float(1. / std::sqrt(1. + across * across));
+            } else {
+                const double t = std::clamp(Geometry::rad2deg(std::atan(g.norm())) / 10., 0., double(tilt_flow.size() - 1));
+                const size_t k = std::min(size_t(t), tilt_flow.size() - 1), k1 = std::min(k + 1, tilt_flow.size() - 1);
+                f = float(tilt_flow[k] + (t - double(k)) * (tilt_flow[k1] - tilt_flow[k]));
+            }
             m_conformal_points[i].bead_height *= f;
             m_conformal_points[i].vertical_height *= f;
         }

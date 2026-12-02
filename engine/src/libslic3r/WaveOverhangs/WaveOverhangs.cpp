@@ -26,7 +26,11 @@ namespace Slic3r::WaveOverhangs {
 bool enabled(const PrintRegionConfig &region, const PrintObject &object)
 {
     const NonplanarMode mode = object.requested_nonplanar_mode();
-    return region.wave_overhangs.value && mode != NonplanarMode::Off && !curved_tops_mode(mode);
+    // Curved tops reshape upward-facing shells; wave overhangs fill unsupported
+    // downward-facing ones. They touch opposite faces, so the exclusion is caution
+    // rather than a conflict -- wave_overhangs_with_curved_tops lifts it.
+    return region.wave_overhangs.value && mode != NonplanarMode::Off &&
+           (!curved_tops_mode(mode) || region.wave_overhangs_with_curved_tops.value);
 }
 
 namespace detail {
