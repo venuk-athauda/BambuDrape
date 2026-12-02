@@ -407,20 +407,50 @@
   border-radius: 5px;
 }
 
-/* Slice pre-flight: why the Slice button is disabled, shown before it is pressed. */
+/* Slice pre-flight: why the Slice button is disabled, shown before it is pressed.
+   The hint is rendered rather than put in a title, so it does not depend on hover
+   (demo.css sets pointer-events: none on .demo-result-notice below 1200px). */
 .orca-parity .slice-block {
+  /* Floated under the bar rather than inline: two stacked reasons do not fit the
+     fixed-height top bar. demo.css already does this below 1200px; do it always. */
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 10px;
+  z-index: 5;
   display: inline-flex;
-  align-items: center;
-  max-width: 34ch;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--warn) 18%, transparent);
-  box-shadow: inset 0 0 0 .5px color-mix(in srgb, var(--warn) 45%, transparent);
+  flex-direction: column;
+  gap: 2px;
+  max-width: 44ch;
+  padding: 7px 12px;
+  border-radius: var(--r-2);
+  background: var(--overlay);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--specular), inset 0 0 0 .5px color-mix(in srgb, var(--warn) 45%, transparent), var(--elev-2);
+  white-space: normal;
+  pointer-events: auto;
+}
+
+.orca-parity .slice-block-row {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+}
+
+.orca-parity .slice-block-why {
   color: var(--warn);
+  font: var(--t-label);
+  letter-spacing: var(--label-track);
+}
+
+.orca-parity .slice-block-fix {
+  color: var(--ink-3);
   font: var(--t-small);
-  line-height: 1.25;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  cursor: help;
+}
+
+/* More than one blocker: separate them. */
+.orca-parity .slice-block-row + .slice-block-row {
+  margin-top: 3px;
+  padding-top: 3px;
+  border-top: .5px solid color-mix(in srgb, var(--warn) 30%, transparent);
 }
