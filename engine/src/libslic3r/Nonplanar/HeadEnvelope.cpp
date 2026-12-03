@@ -566,8 +566,7 @@ std::string save_head_envelope(const HeadEnvelope &envelope)
             b["nozzle"] = true;
         if (box.block)
             b["block"] = true;
-        if (box.duct)
-            b["duct"] = true;
+        b["duct"] = box.duct;
         boxes.emplace_back(std::move(b));
     }
     j["boxes"] = std::move(boxes);

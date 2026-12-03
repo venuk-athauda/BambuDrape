@@ -21,7 +21,7 @@ const openMethodChoice = (key: string) => {
   trigger?.focus(); trigger?.click();
 };
 import { MODE_LABELS, MODE_HELP as BASE_MODE_HELP } from '../nonplanar-mode';
-const OFFERED_MODES = ['off', 'nonplanar_top', 'smooth_morph', 'slant', 'conformal_layers', 'auto'], ROTARY_MODES = ['multiplanar', 'field'];
+const OFFERED_MODES = ['off', 'nonplanar_top', 'smooth_morph', 'slant', 'conformal_layers', 'manual', 'auto'], ROTARY_MODES = ['multiplanar', 'field'];
 const MODE_HELP: Record<string, string> = {
   ...BASE_MODE_HELP,
   multiplanar: 'Multiplanar: splits the model into tilted flat-layer sections so overhangs need fewer supports.',
@@ -48,7 +48,8 @@ interface MethodRows { main: string[]; tuning: string[]; clearance: string[] }
 const METHOD_ROWS: Record<string, MethodRows> = {
   off: { main: [WAVE, ZAA, 'nonplanar_sublayer_walls'], tuning: [], clearance: [] },
   nonplanar_top: { main: [TOP_LAYERS, TOP_DIRECTION, 'nonplanar_sublayer_walls'],
-    tuning: ['nonplanar_top_finish_flow', 'nonplanar_top_order', 'nonplanar_curved_shell_flow', 'nonplanar_curved_shell_speed', 'nonplanar_curved_min_area'],
+    tuning: ['nonplanar_overhangs', 'nonplanar_bridges', 'nonplanar_top_finish_flow', 'nonplanar_top_order', 'nonplanar_curved_shell_flow',
+      'nonplanar_curved_shell_speed', 'nonplanar_curved_min_area'],
     clearance: CLEARANCE.slice(0, 4) },
   smooth_morph: { main: [TOP_LAYERS, 'nonplanar_morph_layers', TOP_DIRECTION],
     tuning: ['nonplanar_top_finish_flow', 'nonplanar_top_order', 'nonplanar_top_speed_factor', 'nonplanar_top_fan_boost', 'nonplanar_road_cooling',
@@ -59,6 +60,11 @@ const METHOD_ROWS: Record<string, MethodRows> = {
   slant: { main: ['nonplanar_slant_angle', SLANT_DIRECTION, PLANE, MORPH, 'nonplanar_slant_start_height'],
     tuning: ['nonplanar_top_finish_flow', TOP_DIRECTION, 'nonplanar_top_order', 'nonplanar_road_cooling', 'nonplanar_flow_mod'],
     clearance: CLEARANCE.filter(key => key !== 'nonplanar_curved_max_angle') },
+  manual: { main: ['nonplanar_top_shells', 'nonplanar_bottom_shells', 'nonplanar_fallback', TOP_DIRECTION, 'nonplanar_sublayer_walls'],
+    tuning: ['nonplanar_overhangs', 'nonplanar_bridges', 'nonplanar_support_interface', 'nonplanar_top_pattern', 'nonplanar_tilt_flow',
+      'nonplanar_tilt_flow_geometric', 'nonplanar_top_finish_flow', 'nonplanar_top_order', 'nonplanar_min_patch_area',
+      'nonplanar_max_surface_error', 'nonplanar_infill_depth', 'nonplanar_road_cooling', 'nonplanar_flow_mod'],
+    clearance: CLEARANCE },
   auto: { main: [TOP_LAYERS, 'nonplanar_morph_layers', TOP_DIRECTION, 'nonplanar_sublayer_walls'],
     tuning: ['nonplanar_top_finish_flow', 'nonplanar_top_order', 'nonplanar_curved_shell_flow', 'nonplanar_curved_shell_speed', 'nonplanar_curved_min_area',
       'nonplanar_top_speed_factor', 'nonplanar_top_fan_boost', 'nonplanar_road_cooling', 'nonplanar_flow_mod', 'nonplanar_max_patch_height'], clearance: CLEARANCE },

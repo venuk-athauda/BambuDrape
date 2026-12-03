@@ -5217,7 +5217,8 @@ void PrintConfigDef::init_fff_params()
     def->label    = L("Non-planar minimum patch area");
     def->category = L("Quality");
     def->tooltip  = L("With the Z contouring or Planar fallback, curved areas smaller than this, seen from above, use the fallback. "
-                      "Height bands keep every area."
+                      "An area of at least 1 mm² that covers a quarter or more of the top it sits on is kept whatever this is "
+                      "set to, so on a part with one unbroken top the cut never applies. Height bands keep every area."
                       " Default: 16. Unit: mm². Auto derives its own area threshold; height bands bypass the area cut.");
     def->sidetext = u8"mm²";
     def->min      = 0;
@@ -5646,14 +5647,17 @@ void PrintConfigDef::init_fff_params()
     def = this->add("nonplanar_curved_max_angle", coFloat);
     def->label = L("Maximum curved top angle");
     def->category = L("Quality");
-    def->tooltip = L("The steepest surface any curved slicing method will try to follow. If the print head would collide "
-                     "deeper than your collision tolerance, the angle steps down (40, 35, 30, 25, 20, 16, 12) and "
-                     "the slice tells you which angle it used. Supported range: 0–45°. Default: 30°. Unit: degrees.");
+    def->tooltip = L("The steepest surface any curved slicing method will try to follow. Conformal layers steps the "
+                     "angle down (40, 35, 30, 25, 20, 16, 12) when the print head would collide deeper than your "
+                     "collision tolerance, and the slice tells you which angle it used. Curved tops and Smooth morph "
+                     "do not step down: a patch the head cannot reach returns to flat layers instead, so a higher "
+                     "angle can leave a surface flat that a lower one would have curved. Supported range: 0–45°. "
+                     "Default: 12°. Unit: degrees.");
     def->sidetext = L("°");
     def->min = 0;
     def->max = 45;
     def->mode = comAdvanced;
-    def->set_default_value(new ConfigOptionFloat(30));
+    def->set_default_value(new ConfigOptionFloat(12));
 
     def = this->add("nonplanar_curved_top_layers", coInt);
     def->label = L("Curved top layers");
@@ -10865,9 +10869,6 @@ void PrintConfigDef::handle_legacy_composite(DynamicPrintConfig &config)
         config.set_key_value("nonplanar_mode", new ConfigOptionEnum<NonplanarMode>(NonplanarMode::NonplanarTop));
         config.set_key_value("nonplanar_curved_top_layers", new ConfigOptionInt(1));
     }
-    if (config.has("nonplanar_curved_max_angle") && !config.has("nonplanar_duct_graze_limit") &&
-        std::abs(config.opt_float("nonplanar_curved_max_angle") - 12.) < 1e-6)
-        config.set_key_value("nonplanar_curved_max_angle", new ConfigOptionFloat(30.));
     if (config.has("thumbnails")) {
         std::string extention;
         if (config.has("thumbnails_format")) {
