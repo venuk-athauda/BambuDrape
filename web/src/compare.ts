@@ -1,3 +1,13 @@
+// The before/after slice comparison.
+//
+// Submits a second slice of the same plate with the interesting features turned off, at low
+// priority, and keeps it so the UI can show the difference. standardRequest() is what
+// defines "before": non-planar off, Z contouring off, load-aware infill off, force_planar
+// set. Anything new that changes the shape of a slice should be turned off there too, or
+// the comparison silently shows no difference.
+//
+// Results are cached by plate signature, so switching back and forth does not re-slice.
+
 import type { EngineWarning } from './engine-warnings';
 import { useSyncExternalStore } from 'react';
 import { jobRequest } from './actions';
@@ -97,15 +107,15 @@ export function useStandardData(): PreviewData | null {
 
 async function standardRequest() {
   const req = await jobRequest(getState());
-  const flat = { nonplanar_mode: jobValue('nonplanar_mode', 'off'), zaa_enabled: false };
+  const flat = { nonplanar_mode: jobValue('nonplanar_mode', 'off'), zaa_enabled: false, load_infill: false };
   return {
     ...req,
     project: { ...req.project, process: { ...req.project.process, ...flat } },
     plate: req.plate && { objects: req.plate.objects.map((o) => {
-      const { nonplanar_mode: _, ...rest } = o.settings ?? {};
-      return { ...o, settings: { ...rest, zaa_enabled: '0' } };
+      const { nonplanar_mode: _, load_infill: __, ...rest } = o.settings ?? {};
+      return { ...o, settings: { ...rest, zaa_enabled: '0', load_infill: '0' } };
     }) },
-    project_settings: req.plate ? undefined : { zaa_enabled: false },
+    project_settings: req.plate ? undefined : { zaa_enabled: false, load_infill: false },
     force_planar: true,
     output: 'gcode' as const,
     priority: 'low' as const,
