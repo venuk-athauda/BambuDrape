@@ -147,10 +147,6 @@ export async function importFiles(files: FileList | File[], opts: { sourceUrl?: 
   }
   list = list.filter((f) => !/\.3mf$/i.test(f.name));
   if (!list.length) return imported;
-  if (getState().project && false) {
-    toast('youre_viewing_imported_3mf');
-    return imported;
-  }
   const project = !!getState().project;
   for (const f of list) void Promise.all([import('./api/blobs'), import('./persist/session')])
     .then(([{ blobDigest }, { assignBlobKey }]) => blobDigest(f).then((sum) => assignBlobKey(f, `sha256-${sum}`))).catch(() => {});

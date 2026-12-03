@@ -62,7 +62,7 @@ jobs:
               - '{.github/workflows/{ci,release*}.yml,.github/scripts/build/**,desktop/scripts/{stage-ci,bundle-native-notices,compact-profiles}.py,deploy/Dockerfile,deploy/test.sh,server/Dockerfile}'
 
   web:
-    name: Web (tsc + build)
+    name: Web (lint + tsc + build)
     needs: changes
     if: needs.changes.outputs.web == 'true'
     runs-on: ubuntu-latest
@@ -74,6 +74,7 @@ jobs:
           cache: npm
           cache-dependency-path: web/package-lock.json
       - run: npm ci --prefix web --no-audit --no-fund
+      - run: npm run lint --prefix web
       - run: npm run build --prefix web
 
   server:
@@ -106,6 +107,80 @@ jobs:
           cache-dependency-path: desktop/package-lock.json
       - run: npm ci --prefix desktop --ignore-scripts --no-audit --no-fund
       - run: npm run compile --prefix desktop
+
+  engine-tests:
+    name: Engine unit tests (Linux)
+    needs: changes
+    if: needs.changes.outputs.engine == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    env:
+      CMAKE_POLICY_VERSION_MINIMUM: '3.10'
+      CMAKE_BUILD_PARALLEL_LEVEL: '4'
+      CCACHE_DIR: ${{ github.workspace }}/.ccache
+      CCACHE_COMPILERCHECK: content
+      CCACHE_SLOPPINESS: pch_defines,time_macros,include_file_mtime,include_file_ctime
+      CCACHE_DEPEND: '1'
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - name: Name the prebuilt assets
+        id: keys
+        run: .github/scripts/build/keys.sh linux-x64 linux
+      - name: Install build tools
+        run: |
+          .github/scripts/build/apt-install.sh build-essential cmake ninja-build autoconf automake libtool texinfo \
+            pkgconf nasm yasm gettext ccache libcurl4-openssl-dev libssl-dev libgl-dev libdbus-1-dev libfontconfig1-dev \
+            libfreetype-dev libx11-dev libudev-dev libva-dev libjpeg-turbo8-dev liblzma-dev \
+            libxkbcommon-dev libwayland-dev wayland-protocols extra-cmake-modules libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libegl-dev
+      - name: Set up the Rust toolchain
+        run: |
+          if command -v rustup >/dev/null; then rustup toolchain install stable --profile minimal; rustup default stable; fi
+          cargo --version
+      - name: Fetch native dependencies
+        id: deps
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          rc=0; .github/scripts/build/prebuilt.sh fetch "${{ steps.keys.outputs.deps }}" engine/deps/build || rc=$?
+          case $rc in 0) echo "hit=true" >> "$GITHUB_OUTPUT" ;; 3) echo "hit=false" >> "$GITHUB_OUTPUT" ;; *) exit $rc ;; esac
+      - name: Build native dependencies
+        if: steps.deps.outputs.hit == 'false'
+        run: .github/scripts/build/deps.sh linux x64
+      - name: Restore compiler cache
+        id: ccache
+        uses: actions/cache/restore@v6
+        with:
+          path: .ccache
+          key: ccache-tests-v1-ubuntu-24.04-x64-${{ steps.keys.outputs.engine }}
+          restore-keys: |
+            ccache-tests-v1-ubuntu-24.04-x64-
+            ccache-v2-ubuntu-24.04-x64-
+      - name: Build the test suites
+        env:
+          git_commit_hash: ${{ steps.keys.outputs.source }}
+        run: |
+          ccache --max-size=1500M
+          .github/scripts/build/engine.sh linux x64 --configure-only
+          cmake --build build-native --config Release --target libslic3r_tests fff_print_tests --parallel 4
+      - name: Save compiler cache
+        if: always() && steps.ccache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: .ccache
+          key: ${{ steps.ccache.outputs.cache-primary-key }}
+      - name: Run ctest
+        run: engine/scripts/run_unit_tests.sh "$PWD/build-native/tests" Release
+      - name: Upload the test report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ctest-results-linux-x64
+          path: engine/ctest_results.xml
+          if-no-files-found: warn
+          retention-days: 14
 
   engine:
     name: Engine, qualification and Docker (Linux)

@@ -23,8 +23,9 @@ function rows(m: THREE.Matrix4): Rows {
 }
 
 export async function volumeMesh(blob: Blob): Promise<THREE.BufferGeometry> {
-  const zip = await new Promise<Record<string, Uint8Array>>(async (resolve, reject) =>
-    unzip(new Uint8Array(await blob.arrayBuffer()), (err, data) => (err ? reject(err) : resolve(data))));
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  const zip = await new Promise<Record<string, Uint8Array>>((resolve, reject) =>
+    unzip(bytes, (err, data) => (err ? reject(err) : resolve(data))));
   const model = Object.entries(zip).find(([k]) => /\.model$/i.test(k))?.[1];
   if (!model) throw new Error('No 3D geometry found inside that part.');
   const text = strFromU8(model), pos: number[] = [], idx: number[] = [];

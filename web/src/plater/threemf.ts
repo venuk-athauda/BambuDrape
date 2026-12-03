@@ -86,7 +86,7 @@ function compose(a: number[], b: number[]): number[] {
 }
 
 const attr = (tag: string, name: string) => {
-  const m = new RegExp(`\\s${name}\\s*=\\s*([\"'])(.*?)\\1`).exec(tag);
+  const m = new RegExp(`\\s${name}\\s*=\\s*(["'])(.*?)\\1`).exec(tag);
   return m ? unescapeXml(m[2]) : undefined;
 };
 
