@@ -156,13 +156,26 @@ if (SLIC3R_RUST)
     set(DRAPE_RUST_DIR    ${CMAKE_CURRENT_SOURCE_DIR}/rust/drape-core)
     set(DRAPE_RUST_TARGET ${CMAKE_CURRENT_SOURCE_DIR}/rust/target)
     set(DRAPE_RUST_LIB    ${DRAPE_RUST_TARGET}/release/${CMAKE_STATIC_LIBRARY_PREFIX}drape_core${CMAKE_STATIC_LIBRARY_SUFFIX})
-    file(GLOB_RECURSE DRAPE_RUST_SOURCES ${DRAPE_RUST_DIR}/src/*.rs)
+    # Watch every workspace member, not just drape-core. drape-core depends on
+    # sibling crates by path, so an edit to one of those changes the staticlib
+    # without touching anything under drape-core/src -- and this command would
+    # then consider its output up to date and link a stale library. Listing all
+    # the members costs a no-op cargo invocation and means nobody has to update
+    # this list when drape-core grows a dependency.
+    set(DRAPE_RUST_CRATES drape-core geometry mesh utils slicer gcode printer)
+    set(DRAPE_RUST_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/rust/Cargo.toml)
+    foreach (_drape_crate ${DRAPE_RUST_CRATES})
+        file(GLOB_RECURSE _drape_crate_sources
+             ${CMAKE_CURRENT_SOURCE_DIR}/rust/${_drape_crate}/src/*.rs)
+        list(APPEND DRAPE_RUST_SOURCES ${_drape_crate_sources}
+             ${CMAKE_CURRENT_SOURCE_DIR}/rust/${_drape_crate}/Cargo.toml)
+    endforeach ()
     add_custom_command(
         OUTPUT  ${DRAPE_RUST_LIB}
         COMMAND ${CARGO_EXECUTABLE} build --release
                 --manifest-path ${DRAPE_RUST_DIR}/Cargo.toml
                 --target-dir ${DRAPE_RUST_TARGET}
-        DEPENDS ${DRAPE_RUST_SOURCES} ${DRAPE_RUST_DIR}/Cargo.toml
+        DEPENDS ${DRAPE_RUST_SOURCES}
         COMMENT "Building drape-core (Rust)"
         VERBATIM)
     add_custom_target(drape_core_build DEPENDS ${DRAPE_RUST_LIB})

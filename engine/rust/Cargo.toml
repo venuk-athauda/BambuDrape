@@ -1,0 +1,17 @@
+[workspace]
+resolver = "2"
+members = [
+    "drape-core",
+    "geometry",
+    "mesh",
+    "utils",
+    "slicer",
+    "gcode",
+    "printer",
+]
+
+[profile.release]
+opt-level = 3
+lto = true
+panic = "abort"
+codegen-units = 1

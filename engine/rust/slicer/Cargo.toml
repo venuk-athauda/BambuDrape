@@ -1,0 +1,15 @@
+[package]
+name = "drape-slicer"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+drape-geometry = { path = "../geometry" }
+drape-mesh = { path = "../mesh" }
+drape-utils = { path = "../utils" }
+rayon = "1"
+
+[lib]
+name = "drape_slicer"
+crate-type = ["rlib", "staticlib"]

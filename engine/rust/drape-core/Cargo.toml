@@ -6,13 +6,10 @@ publish = false
 
 [dependencies]
 rayon = "1"
+drape-geometry = { path = "../geometry" }
+drape-mesh = { path = "../mesh" }
+drape-utils = { path = "../utils" }
 
 [lib]
 name = "drape_core"
 crate-type = ["staticlib"]
-
-[profile.release]
-opt-level = 3
-lto = true
-panic = "abort"
-codegen-units = 1

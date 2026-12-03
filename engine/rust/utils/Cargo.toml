@@ -1,0 +1,12 @@
+[package]
+name = "drape-utils"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+drape-geometry = { path = "../geometry" }
+
+[lib]
+name = "drape_utils"
+crate-type = ["rlib", "staticlib"]

@@ -1,0 +1,17 @@
+[package]
+name = "drape-geometry"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+nalgebra = "0.33"
+rayon = "1"
+
+[lib]
+name = "drape_geometry"
+crate-type = ["rlib", "staticlib"]
+[features]
+default = []
+staticlib = []
+rlib = []
