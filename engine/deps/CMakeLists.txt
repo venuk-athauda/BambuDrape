@@ -456,7 +456,7 @@ execute_process(
 )
 
 # Inside a git work tree, `git apply` resolves patch paths against the top level, which is not the engine
-# directory when the engine is vendored as a subdirectory (PancakeSlicer's engine/).
+# directory when the engine is vendored as a subdirectory (Drape's engine/).
 if(REV_PARSE_RESULT EQUAL 0)
     set(IN_GIT_REPO TRUE)
     file(REAL_PATH "${GIT_TOPLEVEL}" GIT_TOPLEVEL)

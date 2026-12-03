@@ -6,7 +6,7 @@
 # Pull request builds stage new archives in PREBUILT_ARTIFACT_DIR for same-run handoff. Fetch checks that directory first.
 set -euo pipefail
 release=prebuilt
-repo=${GITHUB_REPOSITORY:-ZimengXiong/PancakeSlicer}
+repo=${GITHUB_REPOSITORY:-venuk-athauda/BambuDrape}
 artifact_dir=${PREBUILT_ARTIFACT_DIR:-}
 cmd=$1 asset=$2 dir=$3
 shift 3

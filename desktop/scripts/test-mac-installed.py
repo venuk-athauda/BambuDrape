@@ -20,7 +20,7 @@ def main():
         mount=root/'volume'
         mount.mkdir()
         subprocess.run(['hdiutil','attach','-readonly','-nobrowse','-mountpoint',str(mount),str(args.installer.resolve())],check=True,timeout=120)
-        application=root/'PancakeSlicer.app'
+        application=root/'Drape.app'
         try:
             apps=list(mount.glob('*.app'))
             if len(apps)!=1:

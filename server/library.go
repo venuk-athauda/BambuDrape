@@ -83,7 +83,7 @@ func newerWriter(e *libraryEnvelope) *resolve.Problem {
 		return nil
 	}
 	_, build := buildVersion()
-	return &resolve.Problem{Code: "newer_build", Message: fmt.Sprintf("Heads up — this library was saved by a newer PancakeSlicer (%s; you're on %s). Printers and settings it added might not work here, so give PancakeSlicer an update!", e.Writer.Build, build)}
+	return &resolve.Problem{Code: "newer_build", Message: fmt.Sprintf("Heads up — this library was saved by a newer Drape (%s; you're on %s). Printers and settings it added might not work here, so give Drape an update!", e.Writer.Build, build)}
 }
 
 func (l *libraryStore) libraryAnswer(e *libraryEnvelope, extra map[string]any) map[string]any {

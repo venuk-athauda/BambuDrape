@@ -377,7 +377,7 @@ func (c *Catalog) printerProblem(l *Library, p *Printer) *Problem {
 	}
 	allowed := c.PrinterSettings(p.Model)
 	if allowed == nil {
-		return problem("unknown_model", "%s: the catalog has no printer %s. It may be from a newer PancakeSlicer: update PancakeSlicer.", p.Name, p.Model)
+		return problem("unknown_model", "%s: the catalog has no printer %s. It may be from a newer Drape: update Drape.", p.Name, p.Model)
 	}
 	for _, h := range HardwareKeys {
 		if _, set := p.Machine[h]; set {
@@ -417,7 +417,7 @@ func (c *Catalog) printerProblem(l *Library, p *Printer) *Problem {
 		return problem("swap_mode", "%s: swap is ams, toolheads or manual", p.Name)
 	}
 	if feed, ok := printerFeeds[p.Model]; len(p.Units) > 0 && !ok {
-		return problem("unknown_feed", "%s: this PancakeSlicer doesn't know the %s's AMS, so this printer can't slice. It was likely added in a newer PancakeSlicer: update PancakeSlicer, or remove its AMS units.", p.Name, p.Model)
+		return problem("unknown_feed", "%s: this Drape doesn't know the %s's AMS, so this printer can't slice. It was likely added in a newer Drape: update Drape, or remove its AMS units.", p.Name, p.Model)
 	} else if len(p.Units) > feed.MaxUnits {
 		return problem("too_many_units", "%s: the %s takes at most %d AMS units. Remove the extra units.", p.Name, p.Model, feed.MaxUnits)
 	} else {

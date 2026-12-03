@@ -1,4 +1,4 @@
-# PancakeSlicer self-hosted image: web UI + Go service + headless engine in one container.
+# Drape self-hosted image: web UI + Go service + headless engine in one container.
 # Build context is desktop/build after `desktop/scripts/stage-ci.py --os linux` (engine-linux-<arch>/, named by
 # --build-arg ENGINE, and web/, with the matching source archive at engine-linux-<arch>/source.tar.gz). Runs as UID/GID 65532; state lives in /data.
 FROM ubuntu:26.10@sha256:262df65c0ec6bf8d9dcc87454f4330a05fae4b97825f45854af3b136666584c2 AS runtime-libraries
@@ -20,7 +20,7 @@ FROM scratch
 ARG VERSION=dev
 ARG REVISION=unknown
 ARG SOURCE_SHA256=
-LABEL org.opencontainers.image.title="PancakeSlicer" org.opencontainers.image.description="PancakeSlicer web UI, service and non-planar slicing engine" org.opencontainers.image.licenses="AGPL-3.0-only" org.opencontainers.image.url="https://hub.docker.com/r/zimengxiong/pancakeslicer" org.opencontainers.image.version="${VERSION}" org.opencontainers.image.revision="${REVISION}"
+LABEL org.opencontainers.image.title="Drape" org.opencontainers.image.description="Drape web UI, service and non-planar slicing engine" org.opencontainers.image.licenses="AGPL-3.0-only" org.opencontainers.image.url="https://hub.docker.com/r/zimengxiong/pancakeslicer" org.opencontainers.image.version="${VERSION}" org.opencontainers.image.revision="${REVISION}"
 ARG ENGINE
 COPY --from=runtime-libraries /runtime/ /
 COPY ${ENGINE}/ /app/engine/

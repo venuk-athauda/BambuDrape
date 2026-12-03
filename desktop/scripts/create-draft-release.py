@@ -20,14 +20,14 @@ def main():
     if not any(p.name=='source.tar.gz' for p in files):
         raise RuntimeError('Matching source archive is missing')
     source=next(p for p in files if p.name=='source.tar.gz')
-    renamed=source.with_name('PancakeSlicer-source-'+args.tag[1:]+'.tar.gz')
+    renamed=source.with_name('Drape-source-'+args.tag[1:]+'.tar.gz')
     source.rename(renamed)
     files=[renamed if path==source else path for path in files]
     exists=subprocess.run(['gh','release','view',args.tag],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode==0
     if exists:
         raise RuntimeError('Release tag already exists; refusing to replace it')
     subprocess.run(['gh','release','create',args.tag,*map(str,files),'--target',args.main,'--draft','--prerelease','--latest=false',
-                    '--title','PancakeSlicer '+args.tag[1:],'--notes',''],check=True)
+                    '--title','Drape '+args.tag[1:],'--notes',''],check=True)
 
 
 if __name__=='__main__':

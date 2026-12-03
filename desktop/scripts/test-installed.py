@@ -24,7 +24,7 @@ def main():
     root=Path(tempfile.mkdtemp(prefix='pancake-install-'))
     destination=root/'application'
     subprocess.run([str(args.installer.resolve()),'/S','/D='+str(destination)],check=True,timeout=180)
-    application=destination/'PancakeSlicer.exe'
+    application=destination/'Drape.exe'
     if not application.is_file():raise RuntimeError('Installer did not create the application')
     env={**os.environ,'ORCA_DESKTOP_USER_DATA':str(root/'data')}
     opener=urllib.request.build_opener(urllib.request.ProxyHandler({}))

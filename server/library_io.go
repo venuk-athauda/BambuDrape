@@ -853,7 +853,7 @@ func (s *Server) planImport(presets []parsedPreset, lib *resolve.Library) []impo
 		}
 		edited := func(r importRow) importRow {
 			if p.Edited && r.Status != "skip" {
-				r.Note = strings.TrimPrefix(r.Note+"; Edited outside PancakeSlicer", "; ")
+				r.Note = strings.TrimPrefix(r.Note+"; Edited outside Drape", "; ")
 			}
 			return r
 		}

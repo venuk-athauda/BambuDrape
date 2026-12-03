@@ -71,7 +71,7 @@ RUN node -e 'const [major, minor] = process.versions.node.split(".").map(Number)
 RUN mkdir -p /runtime/tmp /runtime/data /runtime/etc/ssl/certs && chmod 1777 /runtime/tmp && chown 65532:65532 /runtime/data && cp /etc/ssl/certs/ca-certificates.crt /runtime/etc/ssl/certs/ && cp -r /etc/fonts /runtime/etc/ && printf 'nonroot:x:65532:65532:nonroot:/data:/sbin/nologin\n' > /runtime/etc/passwd && printf 'nonroot:x:65532:\n' > /runtime/etc/group && printf 'hosts: files dns\n' > /runtime/etc/nsswitch.conf
 FROM scratch
 ARG VERSION=source
-LABEL org.opencontainers.image.title="PancakeSlicer" org.opencontainers.image.description="PancakeSlicer web UI, service and non-planar slicing engine" org.opencontainers.image.licenses="AGPL-3.0-only" org.opencontainers.image.version="${VERSION}"
+LABEL org.opencontainers.image.title="Drape" org.opencontainers.image.description="Drape web UI, service and non-planar slicing engine" org.opencontainers.image.licenses="AGPL-3.0-only" org.opencontainers.image.version="${VERSION}"
 COPY --from=runtime-libraries /runtime/ /
 COPY --from=stage /out/engine/ /app/engine/
 COPY --from=stage /out/web/ /app/web/

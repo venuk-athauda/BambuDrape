@@ -134,7 +134,7 @@ jobs:
       - name: Upload workflow artifacts
         uses: actions/upload-artifact@v7
         with:
-          name: PancakeSlicer-${{ inputs.target }}
+          name: Drape-${{ inputs.target }}
           compression-level: 0
           if-no-files-found: error
           retention-days: 14
@@ -145,14 +145,14 @@ jobs:
             desktop/dist/*.dmg
             desktop/dist/*.exe
             desktop/dist/*.zip
-            desktop/build/PancakeSlicer-*-qualification.zip
+            desktop/build/Drape-*-qualification.zip
       - name: Attach installers to the draft release
         if: env.PUBLISH == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           .github/scripts/build/attach.sh desktop/dist/*.AppImage desktop/dist/*.deb desktop/dist/*.tar.gz \
-            desktop/dist/*.dmg desktop/dist/*.exe desktop/dist/*.zip desktop/build/PancakeSlicer-*-qualification.zip
+            desktop/dist/*.dmg desktop/dist/*.exe desktop/dist/*.zip desktop/build/Drape-*-qualification.zip
       - name: Build and test the Docker image
         if: inputs.os == 'linux'
         run: |

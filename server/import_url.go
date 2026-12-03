@@ -139,7 +139,7 @@ func urlFetch(ctx context.Context, client *http.Client, raw, query string, limit
 	if err != nil {
 		return nil, "", err
 	}
-	req.Header.Set("User-Agent", "Mozilla/5.0 (compatible; PancakeSlicer URL import)")
+	req.Header.Set("User-Agent", "Mozilla/5.0 (compatible; Drape URL import)")
 	if query != "" {
 		req.Header.Set("Content-Type", "application/json")
 	}

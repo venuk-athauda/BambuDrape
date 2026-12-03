@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "revision": 1,
-  "revisionAbout": "Raise revision on every change: a library saved under a higher revision was saved by a newer PancakeSlicer, which an older one reports when it opens it.",
+  "revisionAbout": "Raise revision on every change: a library saved under a higher revision was saved by a newer Drape, which an older one reports when it opens it.",
   "about": "How each printer model is fed: its AMS unit, the unit's slots, how many units attach, and whether the external spool works beside them. exclusive: the external spool shares the AMS feed path, so a printer shows either the AMS slots or External. perNozzle: each nozzle has its own external spool beside the AMS units fed to it. Models not listed have no AMS: their slots are the ones the user adds.",
   "models": {
     "Bambu Lab A1 mini": { "unit": "AMS lite", "slots": 4, "maxUnits": 1, "external": "exclusive" },

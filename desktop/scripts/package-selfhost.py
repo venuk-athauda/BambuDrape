@@ -20,7 +20,7 @@ def main():
     extra = ['--dependency-prefix', str(args.dependency_prefix.resolve())] if args.dependency_prefix else []
     subprocess.run([sys.executable, str(ROOT/'desktop/scripts/stage-ci.py'), '--os', 'linux', '--arch', 'x64',
                     '--tool', str(args.tool.resolve()), '--reference', str(args.reference.resolve()), '--image', image] + extra, check=True)
-    output = args.output or ROOT/'desktop/dist'/f'PancakeSlicer-linux-x64-{revision[:10]}.docker.tar.gz'
+    output = args.output or ROOT/'desktop/dist'/f'Drape-linux-x64-{revision[:10]}.docker.tar.gz'
     output.parent.mkdir(parents=True, exist_ok=True)
     with output.open('wb') as target, gzip.GzipFile(fileobj=target, mode='wb', filename='', mtime=0, compresslevel=9) as archive:
         save = subprocess.Popen(['docker', 'save', image], stdout=subprocess.PIPE)

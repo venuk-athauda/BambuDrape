@@ -1521,7 +1521,7 @@ void PrintConfigDef::init_fff_params()
     def->label = L("Bottom shell layers");
     def->category = L("Strength");
     def->sidetext = L("layers");
-    def->tooltip = L("Number of solid bottom layers. If this comes out thinner than Bottom shell thickness, PancakeSlicer automatically adds layers to meet the minimum thickness.");
+    def->tooltip = L("Number of solid bottom layers. If this comes out thinner than Bottom shell thickness, Drape automatically adds layers to meet the minimum thickness.");
     def->full_label = L("Bottom shell layers");
     def->min = 0;
     def->set_default_value(new ConfigOptionInt(3));
@@ -3793,7 +3793,7 @@ void PrintConfigDef::init_fff_params()
     def = this->add("accel_to_decel_enable", coBool);
     def->label = L("Auto-adjust accel_to_decel");
     def->category = L("Speed");
-    def->tooltip = L("Lets PancakeSlicer automatically tune Klipper's max_accel_to_decel.");
+    def->tooltip = L("Lets Drape automatically tune Klipper's max_accel_to_decel.");
     def->mode = comAdvanced;
     def->set_default_value(new ConfigOptionBool(true));
     

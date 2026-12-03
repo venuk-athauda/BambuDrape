@@ -597,7 +597,7 @@ func testBambu(ctx context.Context, p *PrinterConfig, secret string) PrinterTest
 	defer conn.Close()
 	sequence := strconv.FormatInt(time.Now().UnixMilli()%1_000_000_000, 10)
 	mqttPublish(conn, p, map[string]any{"info": map[string]any{"sequence_id": sequence, "command": "get_version"}})
-	mqttPublish(conn, p, map[string]any{"print": map[string]any{"sequence_id": sequence, "command": "gcode_line", "param": "; PancakeSlicer connection test\n"}})
+	mqttPublish(conn, p, map[string]any{"print": map[string]any{"sequence_id": sequence, "command": "gcode_line", "param": "; Drape connection test\n"}})
 	model, answered := "", false
 	conn.SetDeadline(time.Now().Add(8 * time.Second))
 	for model == "" || !answered {

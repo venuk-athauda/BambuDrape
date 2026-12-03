@@ -237,7 +237,7 @@ def main():
         '--resources', resources, '--engine-source', engine_source, '--publication-source', revision,
         '--reference', reference, '--output', qualification)
     run(sys.executable, ROOT / 'engine/scripts/qualification/finalize.py', '--engine', engine,
-        '--qualification', qualification, '--evidence-archive', build / f'PancakeSlicer-{args.os}-{args.arch}-qualification.zip')
+        '--qualification', qualification, '--evidence-archive', build / f'Drape-{args.os}-{args.arch}-qualification.zip')
     components = {'client_source': revision, 'server_source': revision, 'native_source': engine_source,
                   'native_binary_sha256': digest(native), 'native_resources_sha256': resource_hash,
                   'server_binary_sha256': digest(server),

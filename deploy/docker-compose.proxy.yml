@@ -1,4 +1,4 @@
-# PancakeSlicer behind Caddy with automatic HTTPS.
+# Drape behind Caddy with automatic HTTPS.
 #   PANCAKE_DOMAIN=slicer.example.com docker compose -f deploy/docker-compose.proxy.yml up -d
 # The domain's DNS must point at this host and ports 80/443 must be reachable for certificates.
 name: pancakeslicer

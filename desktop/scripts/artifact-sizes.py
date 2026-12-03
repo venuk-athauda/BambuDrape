@@ -23,7 +23,7 @@ def main():
         with path.open('rb') as stream:
             sha=hashlib.file_digest(stream,'sha256').hexdigest()
         files[path.name]={'bytes':path.stat().st_size,'sha256':sha}
-    apps=list(dist.glob('mac*/PancakeSlicer.app')) if args.platform=='mac' else list(dist.glob('win-unpacked'))
+    apps=list(dist.glob('mac*/Drape.app')) if args.platform=='mac' else list(dist.glob('win-unpacked'))
     if len(apps)!=1:
         raise RuntimeError('Expected exactly one unpacked application')
     unpacked=apps[0]

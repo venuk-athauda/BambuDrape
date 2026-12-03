@@ -72,11 +72,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           if ! gh release view "$TAG" >/dev/null 2>&1; then
-            gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "PancakeSlicer ${TAG#v}" --notes ""
+            gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "Drape ${TAG#v}" --notes ""
           fi
-          source="PancakeSlicer-${TAG#v}-source.tar.gz"
+          source="Drape-${TAG#v}-source.tar.gz"
           if ! gh release view "$TAG" --json assets --jq '.assets[].name' | grep -qxF "$source"; then
-            git archive --format=tar.gz --prefix="PancakeSlicer-${TAG#v}/" -o "$source" HEAD
+            git archive --format=tar.gz --prefix="Drape-${TAG#v}/" -o "$source" HEAD
             gh release upload "$TAG" "$source"
           fi
 
@@ -357,14 +357,14 @@ jobs:
       - name: Download the qualification evidence attached to the draft
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern 'PancakeSlicer-*-qualification.zip' --dir evidence
+        run: gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern 'Drape-*-qualification.zip' --dir evidence
       - name: Check every selected target's qualification
         env:
           TARGETS: ${{ needs.prepare.outputs.targets }}
         run: |
           ok=true
           for t in $TARGETS; do
-            zip=evidence/PancakeSlicer-$t-qualification.zip
+            zip=evidence/Drape-$t-qualification.zip
             if [ ! -f "$zip" ]; then echo "::error::$t: no qualification evidence"; ok=false; continue; fi
             q=$(unzip -p "$zip" qualification.json)
             echo "$t: ready=$(jq -r .ready <<<"$q") publication=$(jq -r .publication_main_sha <<<"$q")"

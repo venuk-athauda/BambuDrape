@@ -1,5 +1,5 @@
 {
-  description = "PancakeSlicer, a non-planar 3D printing slicer";
+  description = "Drape, a non-planar 3D printing slicer";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
@@ -17,7 +17,7 @@
         let
           pname = "pancakeslicer";
           src = pkgs.fetchurl {
-            url = "https://github.com/ZimengXiong/PancakeSlicer/releases/download/v${version}/PancakeSlicer-${version}-linux-${releases.${system}.arch}.AppImage";
+            url = "https://github.com/ZimengXiong/PancakeSlicer/releases/download/v${version}/Drape-${version}-linux-${releases.${system}.arch}.AppImage";
             inherit (releases.${system}) hash;
           };
           contents = pkgs.appimageTools.extract { inherit pname version src; };
