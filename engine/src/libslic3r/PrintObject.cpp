@@ -21,6 +21,7 @@
 #include "Geometry.hpp"
 #include "I18N.hpp"
 #include "Layer.hpp"
+#include "LoadInfill.hpp"
 #include "MeshBoolean.hpp"
 #include "Nonplanar/HeadEnvelope.hpp"
 #include "Nonplanar/RegionMask.hpp"
@@ -711,6 +712,8 @@ void PrintObject::prepare_infill()
         layer->export_region_fill_surfaces_to_svg_debug("9_prepare_infill-final");
     }
 #endif
+
+    apply_load_infill(*this);
 
     this->set_done(posPrepareInfill);
 }

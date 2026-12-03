@@ -351,6 +351,8 @@ set(lisbslic3r_sources
     InstanceLock.hpp
     Int128.hpp
     KDTreeIndirect.hpp
+    LoadInfill.cpp
+    LoadInfill.hpp
     Layer.cpp
     Layer.hpp
     LayerRegion.cpp
@@ -629,6 +631,7 @@ find_package(Threads REQUIRED)
 if (SLIC3R_RUST)
     add_dependencies(libslic3r drape_core_build)
     set_source_files_properties(Nonplanar/BeadModel.cpp PROPERTIES COMPILE_DEFINITIONS DRAPE_RUST_BEAD)
+    set_source_files_properties(LoadInfill.cpp PROPERTIES COMPILE_DEFINITIONS DRAPE_RUST_LOAD)
     target_link_libraries(libslic3r PUBLIC ${DRAPE_RUST_LIB})
 endif ()
 

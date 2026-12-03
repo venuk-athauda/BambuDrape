@@ -43,7 +43,7 @@ const VIEW_TOGGLES: [keyof ViewOptions, string, string?][] = [
   ['outline', 'Show selected outline'], ['xray', 'Show X-ray'], ['com', 'Show center of mass'], ['axes', 'Show axes'],
   ['wireframe', 'Show wireframe', 'Mod+Shift+Enter'], ['gcodeWindow', 'Show G-code window', 'C'],
 ];
-const PAINTS: [PaintKind, string, string][] = [['support', 'Paint support', 'Shift+L'], ['seam', 'Paint seam', 'P'], ['fuzzy', 'Paint fuzzy skin', 'H'], ['color', 'Paint color', 'N']];
+const PAINTS: [PaintKind, string, string][] = [['support', 'Paint support', 'Shift+L'], ['seam', 'Paint seam', 'P'], ['fuzzy', 'Paint fuzzy skin', 'H'], ['color', 'Paint color', 'N'], ['load', 'Paint load', 'J']];
 const CALIB: [NonNullable<State['calibDialog']>, string][] = [
   ['temperature', 'Temperature'], ['max-flowrate', 'Max flowrate'], ['pressure-advance', 'Pressure advance'], ['flow-ratio', 'Flow ratio'],
   ['retraction', 'Retraction'], ['cornering', 'Cornering'], ['input-shaping-freq', 'Input shaping frequency'], ['input-shaping-damp', 'Input shaping damping'],

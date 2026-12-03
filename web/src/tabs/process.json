@@ -2049,6 +2049,26 @@
             },
             {
               "options": [
+                "load_infill"
+              ]
+            },
+            {
+              "options": [
+                "load_infill_max_density"
+              ]
+            },
+            {
+              "options": [
+                "load_infill_grid"
+              ]
+            },
+            {
+              "options": [
+                "load_infill_bands"
+              ]
+            },
+            {
+              "options": [
                 "fill_multiline"
               ],
               "source": "src/slic3r/GUI/Tab.cpp:3030",

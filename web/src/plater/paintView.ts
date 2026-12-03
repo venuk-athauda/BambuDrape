@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { instanceMatrix, volumeWorld } from './geometry';
-import { gapFill, isPaint, overhangFacets, overhangGeometry, overlayGeometry, paintOf, paintTool, type Paintable, type Painting } from './paint';
+import { gapFill, isPaint, LOAD_PALETTE, overhangFacets, overhangGeometry, overlayGeometry, paintOf, paintTool, type Paintable, type Painting } from './paint';
 import type { PlateObject, State } from '../state/store';
 import { filamentColor } from './filamentColor';
 import { slotFilaments } from '../profiles/slots';
@@ -67,7 +67,7 @@ export class PaintView {
           const matrix = volume === undefined ? instanceMatrix(o, inst) : volumeWorld(o, inst, o.volumes!.find((v) => v.id === volume)!);
           const own = preview && preview.volume === volume ? preview.paint : paintOf(target, kind);
           const paint = this.gapPreview(target, own, matrix.getMaxScaleOnAxis());
-          if (paint) this.put(`${inst.id}:${id}:paint`, overlayGeometry(target.geometry, paint, kind === 'color' ? palette : undefined), this.material, matrix, seen);
+          if (paint) this.put(`${inst.id}:${id}:paint`, overlayGeometry(target.geometry, paint, kind === 'color' ? palette : kind === 'load' ? LOAD_PALETTE : undefined), this.material, matrix, seen);
           const deg = kind === 'support' ? paintTool().highlight : 0;
           const normal = new THREE.Matrix3().getNormalMatrix(matrix);
           const key = `${target.geometry.uuid}:${deg}:${normal.elements.map((e) => e.toFixed(4)).join()}`;

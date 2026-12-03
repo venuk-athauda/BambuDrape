@@ -41,6 +41,7 @@ public:
     float           distance_to_top   { -1 };
     size_t          source_layer_id   { size_t(-1) };
     int             source_surface_id { -1 };
+    float           density_override { -1.f };
 
     bool same_nonplanar_shell(const Surface &rhs) const {
         return this->is_nonplanar() == rhs.is_nonplanar() &&
@@ -57,7 +58,7 @@ public:
         : surface_type(rhs.surface_type), expolygon(rhs.expolygon),
             thickness(rhs.thickness), thickness_layers(rhs.thickness_layers),
             bridge_angle(rhs.bridge_angle), extra_perimeters(rhs.extra_perimeters),
-            distance_to_top(rhs.distance_to_top), source_layer_id(rhs.source_layer_id), source_surface_id(rhs.source_surface_id)
+            distance_to_top(rhs.distance_to_top), source_layer_id(rhs.source_layer_id), source_surface_id(rhs.source_surface_id), density_override(rhs.density_override)
         {};
 
     Surface(SurfaceType _surface_type, const ExPolygon &_expolygon)
@@ -68,13 +69,13 @@ public:
         : surface_type(other.surface_type), expolygon(_expolygon),
             thickness(other.thickness), thickness_layers(other.thickness_layers),
             bridge_angle(other.bridge_angle), extra_perimeters(other.extra_perimeters),
-            distance_to_top(other.distance_to_top), source_layer_id(other.source_layer_id), source_surface_id(other.source_surface_id)
+            distance_to_top(other.distance_to_top), source_layer_id(other.source_layer_id), source_surface_id(other.source_surface_id), density_override(other.density_override)
         {};
     Surface(Surface &&rhs) noexcept
         : surface_type(rhs.surface_type), expolygon(std::move(rhs.expolygon)),
             thickness(rhs.thickness), thickness_layers(rhs.thickness_layers),
             bridge_angle(rhs.bridge_angle), extra_perimeters(rhs.extra_perimeters),
-            distance_to_top(rhs.distance_to_top), source_layer_id(rhs.source_layer_id), source_surface_id(rhs.source_surface_id)
+            distance_to_top(rhs.distance_to_top), source_layer_id(rhs.source_layer_id), source_surface_id(rhs.source_surface_id), density_override(rhs.density_override)
         {};
     Surface(SurfaceType _surface_type, const ExPolygon &&_expolygon)
         : surface_type(_surface_type), expolygon(std::move(_expolygon)),
@@ -84,7 +85,7 @@ public:
         : surface_type(other.surface_type), expolygon(std::move(_expolygon)),
             thickness(other.thickness), thickness_layers(other.thickness_layers),
             bridge_angle(other.bridge_angle), extra_perimeters(other.extra_perimeters),
-            distance_to_top(other.distance_to_top), source_layer_id(other.source_layer_id), source_surface_id(other.source_surface_id)
+            distance_to_top(other.distance_to_top), source_layer_id(other.source_layer_id), source_surface_id(other.source_surface_id), density_override(other.density_override)
         {};
 
     Surface& operator=(const Surface &rhs)
@@ -98,6 +99,7 @@ public:
         distance_to_top  = rhs.distance_to_top;
         source_layer_id  = rhs.source_layer_id;
         source_surface_id = rhs.source_surface_id;
+        density_override = rhs.density_override;
         return *this;
     }
 
@@ -112,6 +114,7 @@ public:
         distance_to_top  = rhs.distance_to_top;
         source_layer_id  = rhs.source_layer_id;
         source_surface_id = rhs.source_surface_id;
+        density_override = rhs.density_override;
         return *this;
     }
 

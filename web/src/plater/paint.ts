@@ -4,14 +4,18 @@ import { effectiveConfig, setState, type LayerRange, type PlateObject, type Stat
 import { baseProfile, type SlicingParams } from './layerProfile';
 import { objectLayers } from './layerTexture';
 
-export type PaintKind = 'support' | 'seam' | 'fuzzy' | 'color';
-export const PAINT_KINDS = ['support', 'seam', 'fuzzy', 'color'] as const;
+export type PaintKind = 'support' | 'seam' | 'fuzzy' | 'color' | 'load';
+export const PAINT_KINDS = ['support', 'seam', 'fuzzy', 'color', 'load'] as const;
 export type BrushTool = 'circle' | 'sphere' | 'triangle' | 'height' | 'layer' | 'fill' | 'gap';
 export const EXTRUDERS_LIMIT = 16;
 export type PaintNode = number | PaintNode[];
 export type Painting = Map<number, PaintNode>;
 
 const COLOURS = [null, [0.5, 1, 0.5], [1, 0.5, 0.5]] as const;
+export const LOAD_LEVELS = 8;
+export const LOAD_PALETTE: (readonly number[] | null)[] = [null,
+  [0.99, 0.95, 0.62], [0.99, 0.85, 0.44], [0.99, 0.70, 0.30], [0.97, 0.55, 0.20],
+  [0.93, 0.38, 0.14], [0.84, 0.23, 0.11], [0.70, 0.10, 0.09], [0.50, 0.00, 0.08]];
 const MAX_DEPTH = 8;
 
 export const triangleCount = (g: THREE.BufferGeometry) => (g.index ? g.index.count : g.attributes.position.count) / 3;
@@ -407,7 +411,7 @@ export function paintJson(o: Paintable): Record<string, Record<string, string>> 
 
 export interface PaintTool {
   tool: BrushTool; radius: number; angle: number;
-  height: number; layers: number; filament: number;
+  height: number; layers: number; filament: number; load: number;
   gapArea: number; highlight: number; overhangsOnly: boolean;
   edges: boolean;
 }
@@ -416,7 +420,7 @@ export const ANGLE = { min: 0, max: 90, step: 5 } as const;
 export const HEIGHT = { min: 0.1, max: 8, step: 0.2 } as const;
 export const LAYERS = { min: 5, max: 100, step: 1 } as const;
 export const GAP_AREA = { min: 0, max: 5, step: 0.05 } as const;
-let tool: PaintTool = { tool: 'circle', radius: 1, angle: 30, height: 1, layers: 5, filament: 1, gapArea: 0, highlight: 0, overhangsOnly: false, edges: false };
+let tool: PaintTool = { tool: 'circle', radius: 1, angle: 30, height: 1, layers: 5, filament: 1, load: LOAD_LEVELS, gapArea: 0, highlight: 0, overhangsOnly: false, edges: false };
 const listeners = new Set<() => void>();
 export const paintTool = () => tool;
 export function setPaintTool(patch: Partial<PaintTool>) {
@@ -425,6 +429,7 @@ export function setPaintTool(patch: Partial<PaintTool>) {
   tool.angle = Math.min(ANGLE.max, Math.max(ANGLE.min, tool.angle));
   tool.gapArea = Math.min(GAP_AREA.max, Math.max(GAP_AREA.min, tool.gapArea));
   tool.highlight = Math.min(90, Math.max(0, tool.highlight));
+  tool.load = Math.min(LOAD_LEVELS, Math.max(1, Math.round(tool.load)));
   tool.height = Math.min(HEIGHT.max, Math.max(HEIGHT.min, Math.round(tool.height * 100) / 100));
   tool.layers = Math.min(LAYERS.max, Math.max(LAYERS.min, Math.round(tool.layers)));
   listeners.forEach((l) => l());
@@ -449,6 +454,7 @@ export const isPaint = (gizmo: string): gizmo is PaintKind => (PAINT_KINDS as re
 
 export const PAINT_STEP: Record<PaintKind, string> = {
   support: 'Paint-on supports editing', seam: 'Paint-on seam editing', fuzzy: 'Paint-on fuzzy skin editing', color: 'Color painting editing',
+  load: 'Load painting editing',
 };
 
 export const PAINT_TOOLS: Record<PaintKind, [BrushTool, string, string][]> = {
@@ -457,6 +463,8 @@ export const PAINT_TOOLS: Record<PaintKind, [BrushTool, string, string][]> = {
   fuzzy: [['circle', 'circle_paint', 'Circle'], ['sphere', 'toolbar_modifier_sphere', 'Sphere'], ['layer', 'height_range_layer', 'Layers'], ['fill', 'fill_paint', 'Fill']],
   color: [['circle', 'circle_paint', 'Circle'], ['sphere', 'toolbar_modifier_sphere', 'Sphere'], ['triangle', 'triangle_paint', 'Triangle'],
     ['height', 'height_range', 'Height Range'], ['fill', 'fill_paint', 'Fill'], ['gap', 'gap_fill', 'Gap Fill']],
+  load: [['circle', 'circle_paint', 'Circle'], ['sphere', 'toolbar_modifier_sphere', 'Sphere'], ['triangle', 'triangle_paint', 'Triangle'],
+    ['fill', 'fill_paint', 'Fill']],
 };
 
 const PAINT_KEYS: Record<string, BrushTool> = { c: 'circle', s: 'sphere', f: 'fill', g: 'gap', t: 'triangle', h: 'height' };

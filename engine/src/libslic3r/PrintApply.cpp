@@ -110,6 +110,8 @@ static inline void model_volume_list_copy_configs(ModelObject &model_object_dst,
         mv_dst.mmu_segmentation_facets.assign(mv_src.mmu_segmentation_facets);
         assert(mv_dst.fuzzy_skin_facets.id() == mv_src.fuzzy_skin_facets.id());
         mv_dst.fuzzy_skin_facets.assign(mv_src.fuzzy_skin_facets);
+        assert(mv_dst.load_facets.id() == mv_src.load_facets.id());
+        mv_dst.load_facets.assign(mv_src.load_facets);
         mv_dst.nonplanar_facets.assign(mv_src.nonplanar_facets);
         ++ i_src;
         ++ i_dst;

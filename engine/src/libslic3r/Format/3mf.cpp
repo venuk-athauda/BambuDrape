@@ -127,6 +127,7 @@ static constexpr const char* CUSTOM_SEAM_ATTR = "slic3rpe:custom_seam";
 static constexpr const char* MMU_SEGMENTATION_ATTR = "slic3rpe:mmu_segmentation";
 static constexpr const char* FUZZY_SKIN_ATTR = "slic3rpe:fuzzy_skin";
 static constexpr const char* NONPLANAR_ATTR = "slic3rpe:nonplanar";
+static constexpr const char* LOAD_ATTR = "slic3rpe:load";
 
 static constexpr const char* KEY_ATTR = "key";
 static constexpr const char* VALUE_ATTR = "value";
@@ -429,6 +430,7 @@ ModelVolumeType type_from_string(const std::string &s)
             std::vector<std::string> mmu_segmentation;
             std::vector<std::string> fuzzy_skin;
             std::vector<std::string> nonplanar;
+            std::vector<std::string> load;
 
             bool empty() { return vertices.empty() || triangles.empty(); }
 
@@ -440,6 +442,7 @@ ModelVolumeType type_from_string(const std::string &s)
                 mmu_segmentation.clear();
                 fuzzy_skin.clear();
                 nonplanar.clear();
+                load.clear();
             }
         };
 
@@ -1590,6 +1593,7 @@ ModelVolumeType type_from_string(const std::string &s)
         m_curr_object.geometry.custom_seam.push_back(get_attribute_value_string(attributes, num_attributes, CUSTOM_SEAM_ATTR));
         m_curr_object.geometry.fuzzy_skin.push_back(get_attribute_value_string(attributes, num_attributes, FUZZY_SKIN_ATTR));
         m_curr_object.geometry.nonplanar.push_back(get_attribute_value_string(attributes, num_attributes, NONPLANAR_ATTR));
+        m_curr_object.geometry.load.push_back(get_attribute_value_string(attributes, num_attributes, LOAD_ATTR));
         m_curr_object.geometry.mmu_segmentation.push_back(get_attribute_value_string(attributes, num_attributes, MMU_SEGMENTATION_ATTR));
         return true;
     }
@@ -1966,6 +1970,7 @@ ModelVolumeType type_from_string(const std::string &s)
             volume->mmu_segmentation_facets.reserve(triangles_count);
             volume->fuzzy_skin_facets.reserve(triangles_count);
             volume->nonplanar_facets.reserve(triangles_count);
+            volume->load_facets.reserve(triangles_count);
             for (size_t i=0; i<triangles_count; ++i) {
                 size_t index = volume_data.first_triangle_id + i;
                 assert(index < geometry.custom_supports.size());
@@ -1981,12 +1986,15 @@ ModelVolumeType type_from_string(const std::string &s)
                 	volume->fuzzy_skin_facets.set_triangle_from_string(i, geometry.fuzzy_skin[index]);
                 if (! geometry.nonplanar[index].empty())
                     volume->nonplanar_facets.set_triangle_from_string(i, geometry.nonplanar[index]);
+                if (index < geometry.load.size() && ! geometry.load[index].empty())
+                    volume->load_facets.set_triangle_from_string(i, geometry.load[index]);
             }
             volume->supported_facets.shrink_to_fit();
             volume->seam_facets.shrink_to_fit();
             volume->mmu_segmentation_facets.shrink_to_fit();
             volume->fuzzy_skin_facets.shrink_to_fit();
             volume->nonplanar_facets.shrink_to_fit();
+            volume->load_facets.shrink_to_fit();
 
             ModelVolumeType precise_seam_type = ModelVolumeType::INVALID;
             for (const Metadata& metadata : volume_data.metadata) {
@@ -2612,6 +2620,14 @@ ModelVolumeType type_from_string(const std::string &s)
                     output_buffer += NONPLANAR_ATTR;
                     output_buffer += "=\"";
                     output_buffer += nonplanar_data_string;
+                    output_buffer += "\"";
+                }
+                std::string load_data_string = volume->load_facets.get_triangle_as_string(i);
+                if (!load_data_string.empty()) {
+                    output_buffer += " ";
+                    output_buffer += LOAD_ATTR;
+                    output_buffer += "=\"";
+                    output_buffer += load_data_string;
                     output_buffer += "\"";
                 }
 

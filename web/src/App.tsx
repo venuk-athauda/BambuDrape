@@ -212,6 +212,7 @@ export default function App() {
       else if (e.key.toLowerCase() === 'l') togglePaint('support');
       else if (e.key.toLowerCase() === 'p') togglePaint('seam');
       else if (e.key.toLowerCase() === 'h') togglePaint('fuzzy');
+      else if (e.key.toLowerCase() === 'j') togglePaint('load');
       else if (e.key.toLowerCase() === 'n') togglePaint('color');
       else if (e.key.toLowerCase() === 'e' && getState().tab === 'prepare') {
         const s = getState(), o = s.objects.find((x) => x.id === s.selected?.object);

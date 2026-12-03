@@ -1401,7 +1401,8 @@ void main() {
       const s = getState();
       if (!isPaint(s.gizmo) || (ev.button !== 0 && ev.button !== 2) || touches.size > 1) return;
       if (s.gizmo === 'color' && ev.button === 2) return;
-      const state = ev.button === 2 ? 2 : ev.shiftKey ? 0 : s.gizmo === 'color' ? paintTool().filament : 1;
+      const state = s.gizmo === 'load' ? (ev.button === 2 || ev.shiftKey ? 0 : paintTool().load)
+        : ev.button === 2 ? 2 : ev.shiftKey ? 0 : s.gizmo === 'color' ? paintTool().filament : 1;
       const hit = paintPick(ev);
       const id = hit?.object.userData as { object: number; instance: number } | undefined;
       if (!hit || !id) return;

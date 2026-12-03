@@ -32,7 +32,7 @@ const OrientConfirm = preloadable(() => import('./OrientConfirm').then((m) => ({
 const RemapFilaments = preloadable(() => import('./RemapFilaments'));
 import { addPlate, canAddPlate } from '../plater/plates';
 import { arrangeSettings, resetArrangeSettings, setArrangeSettings, subscribeArrangeSettings } from '../plater/arrangeSettings';
-import { ANGLE, EXTRUDERS_LIMIT, GAP_AREA, HEIGHT, LAYERS, RADIUS, canPaint, canUseLayerBrush, gapFill, isPaint, paintOf, PAINT_STEP, PAINT_TOOLS, paintTool, setPaintTool, subscribePaintTool, togglePaint, type PaintKind } from '../plater/paint';
+import { ANGLE, EXTRUDERS_LIMIT, GAP_AREA, HEIGHT, LAYERS, LOAD_LEVELS, LOAD_PALETTE, RADIUS, canPaint, canUseLayerBrush, gapFill, isPaint, paintOf, PAINT_STEP, PAINT_TOOLS, paintTool, setPaintTool, subscribePaintTool, togglePaint, type PaintKind } from '../plater/paint';
 import { filamentColor } from '../plater/filamentColor';
 import { canEditLayers } from './LayerHeight';
 import { Num } from './Num';
@@ -46,6 +46,7 @@ const PAINT_GIZMOS: [PaintKind, string, string, string][] = [
   ['seam', 'toolbar_seam', 'Seam painting', 'P'],
   ['fuzzy', 'toolbar_fuzzy_skin_paint', 'Fuzzy skin painting', 'H'],
   ['color', 'mmu_segmentation', 'Color painting', 'N'],
+  ['load', 'model_weight', 'Load painting', 'J'],
 ];
 
 const GLYPH_BOX: Record<string, [number, number, number, number, number]> = {
@@ -479,7 +480,7 @@ export function CutPanel() {
   );
 }
 
-const PAINT_TITLE: Record<PaintKind, string> = { support: 'Support painting', seam: 'Seam painting', fuzzy: 'Fuzzy skin painting', color: 'Color painting' };
+const PAINT_TITLE: Record<PaintKind, string> = { support: 'Support painting', seam: 'Seam painting', fuzzy: 'Fuzzy skin painting', color: 'Color painting', load: 'Load painting' };
 
 export function PaintPanel() {
   const kind = useStore((s) => (isPaint(s.gizmo) ? s.gizmo : null));
@@ -512,6 +513,27 @@ export function PaintPanel() {
           </>
         )}
         {kind === 'color' && filaments.length > 1 && <span style={{ gridColumn: '1 / -1' }}><Suspense fallback={null}><RemapFilaments object={object} colours={filaments} /></Suspense></span>}
+        {kind === 'load' && (
+          <>
+            <span>Relative load</span>
+            <span style={{ display: 'flex', gap: 4, flexWrap: 'wrap', gridColumn: 'span 2' }}>
+              {Array.from({ length: LOAD_LEVELS }, (_, i) => {
+                const c = LOAD_PALETTE[i + 1]!;
+                const css = `rgb(${c.map((v) => Math.round(v * 255)).join(',')})`;
+                return (
+                  <button key={i} type="button" className={`paint-filament ${t.load === i + 1 ? 'active' : ''}`} style={{ background: css, color: i > 3 ? '#fff' : '#000' }}
+                    title={`Relative load ${i + 1} of ${LOAD_LEVELS}`} aria-label={`Relative load ${i + 1} of ${LOAD_LEVELS}`} aria-pressed={t.load === i + 1}
+                    onClick={() => setPaintTool({ load: i + 1 })}>{i + 1}</button>
+                );
+              })}
+            </span>
+            <span style={{ gridColumn: '1 / -1', opacity: 0.7, fontSize: 11 }}>
+              Paint where force enters the part. The numbers rank painted areas against each other, so one area at 8 carries
+              four times what another at 2 does &mdash; painting everything the same number is the same whichever you pick.
+              Turn on Load-aware infill under Strength to use it.
+            </span>
+          </>
+        )}
         <span>Tool type</span>
         <span style={{ display: 'flex', gap: 2, gridColumn: 'span 2' }}>
           {tools.map(([id, icon, title]) => <IconButton key={id} icon={icon} title={title} size={20} active={tool === id}

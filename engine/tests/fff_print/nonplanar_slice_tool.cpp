@@ -1648,6 +1648,7 @@ void apply_plate_paint(ModelVolume &volume, const nlohmann::json &paint, const s
                                    kind == "seam"    ? volume.seam_facets :
                                    kind == "fuzzy"   ? volume.fuzzy_skin_facets :
                                    kind == "nonplanar" ? volume.nonplanar_facets :
+                                   kind == "load"    ? volume.load_facets :
                                    kind == "color"   ? volume.mmu_segmentation_facets :
                                                        throw std::runtime_error(where + ": unknown paint " + kind);
         if (!map.is_object())
@@ -3300,7 +3301,8 @@ void explode_3mf(const Args &args)
             }
             for (const auto &[kind, facets] : std::vector<std::pair<std::string, const FacetsAnnotation *>>{
                 {"support", &volume->supported_facets}, {"seam", &volume->seam_facets}, {"color", &volume->mmu_segmentation_facets},
-                {"fuzzy", &volume->fuzzy_skin_facets}, {"nonplanar", &volume->nonplanar_facets}})
+                {"fuzzy", &volume->fuzzy_skin_facets}, {"nonplanar", &volume->nonplanar_facets},
+                {"load", &volume->load_facets}})
                 for (const auto &triangle : facets->get_data().triangles_to_split)
                     row["paint"][kind][std::to_string(triangle.triangle_idx)] = facets->get_triangle_as_string(triangle.triangle_idx);
             entry["volumes"].push_back(std::move(row));

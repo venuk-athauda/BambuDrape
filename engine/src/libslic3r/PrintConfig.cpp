@@ -5446,6 +5446,58 @@ void PrintConfigDef::init_fff_params()
     def->mode     = comAdvanced;
     def->set_default_value(new ConfigOptionPercent(0));
 
+    def = this->add("load_infill", coBool);
+    def->label    = L("Load-aware infill");
+    def->category = L("Strength");
+    def->tooltip  = L("Use the load you painted on the model to decide where infill is dense. The painted areas are treated as "
+                      "where force enters the part and the bed contact as where it leaves, and the infill thickens along the "
+                      "path between them, so the material goes where the part is actually carrying the load instead of being "
+                      "spread evenly. Areas off that path keep the ordinary sparse infill density. Paint the load with the "
+                      "Load tool; with nothing painted this changes nothing. The numbers you paint rank areas against "
+                      "each other rather than setting a force, so one area painted 8 carries four times what another "
+                      "painted 2 does, and painting everything the same number gives the same result whichever number "
+                      "you pick."
+                      " Default: off. Unit: unitless on/off.");
+    def->mode     = comSimple;
+    def->set_default_value(new ConfigOptionBool(false));
+
+    def = this->add("load_infill_max_density", coFloat);
+    def->label    = L("Load-aware infill maximum density");
+    def->category = L("Strength");
+    def->tooltip  = L("Infill density reached where the part carries the most load. Sparse infill density is the floor, used "
+                      "wherever nothing is carried, and this is the ceiling. Set it below Sparse infill density and it is "
+                      "ignored."
+                      " Default: 60. Unit: %.");
+    def->sidetext = L("%");
+    def->min      = 0;
+    def->max      = 100;
+    def->mode     = comSimple;
+    def->set_default_value(new ConfigOptionFloat(60));
+
+    def = this->add("load_infill_grid", coFloat);
+    def->label    = L("Load-aware infill grid");
+    def->category = L("Strength");
+    def->tooltip  = L("Cell size of the grid the load is solved on. Smaller resolves the load path more finely and costs "
+                      "sharply more time: halving it is roughly sixteen times the work. It only has to be fine enough to "
+                      "separate the density bands, not to match the extrusion width."
+                      " Default: 2. Unit: mm.");
+    def->sidetext = L("mm");
+    def->min      = 0.5;
+    def->max      = 20;
+    def->mode     = comAdvanced;
+    def->set_default_value(new ConfigOptionFloat(2.));
+
+    def = this->add("load_infill_bands", coInt);
+    def->label    = L("Load-aware infill bands");
+    def->category = L("Strength");
+    def->tooltip  = L("How many density steps the load is split into between Sparse infill density and the maximum. More bands "
+                      "follow the load more closely and leave more density changes in the part."
+                      " Default: 4. Unit: bands.");
+    def->min      = 2;
+    def->max      = 12;
+    def->mode     = comAdvanced;
+    def->set_default_value(new ConfigOptionInt(4));
+
     def = this->add("nonplanar_overhangs", coBool);
     def->label    = L("Curved overhangs");
     def->category = L("Quality");

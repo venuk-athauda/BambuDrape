@@ -113,7 +113,7 @@ export interface PlateObject {
   layerProfile?: number[];
   project?: { buildIndex?: number; plateIndex?: number; plateOrigin?: [number, number]; file: string; placeholder: boolean; missing?: boolean; origin?: [number, number, number];
     saved?: { object: number; instance: number; instanceId: number; extruder: number; rotZ: number; item?: number[] };
-    paintable?: boolean; paint?: Partial<Record<'support' | 'seam' | 'fuzzy' | 'color', Record<string, string>>>; partTris?: number[] };
+    paintable?: boolean; paint?: Partial<Record<'support' | 'seam' | 'fuzzy' | 'color' | 'load', Record<string, string>>>; partTris?: number[] };
 }
 
 export interface LayerEvent {

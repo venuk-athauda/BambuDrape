@@ -157,7 +157,7 @@ export async function explodeProject(file: File): Promise<{ settings: Config; pl
   }
 }
 
-const KINDS: PaintKind[] = ['support', 'seam', 'fuzzy', 'color'];
+const KINDS: PaintKind[] = ['support', 'seam', 'fuzzy', 'color', 'load'];
 function nativePaint(target: { geometry: THREE.BufferGeometry; paint?: PlateObject['paint'] }, original: unknown) {
   const now = paintJson(target) ?? {};
   for (const k of KINDS) if ((original as Json | undefined)?.[k] && !now[k]) now[k] = {};
