@@ -145,6 +145,28 @@ endif ()
 option(SLIC3R_BUILD_SANDBOXES   "Build development sandboxes" OFF)
 option(BUILD_TESTS       "Build unit tests" OFF)
 option(SLIC3R_BUILD_SLICE_TOOL "Build nonplanar_slice_tool without requiring unit tests" OFF)
+option(SLIC3R_RUST              "Build the Rust core and route the ported modules through it" ON)
+
+if (SLIC3R_RUST)
+    find_program(CARGO_EXECUTABLE cargo)
+    if (NOT CARGO_EXECUTABLE)
+        message(FATAL_ERROR "SLIC3R_RUST is on but cargo was not found. Install Rust (https://rustup.rs) or configure with -DSLIC3R_RUST=OFF, "
+                            "which drops load-aware infill and keeps the C++ bead model.")
+    endif ()
+    set(DRAPE_RUST_DIR    ${CMAKE_CURRENT_SOURCE_DIR}/rust/drape-core)
+    set(DRAPE_RUST_TARGET ${CMAKE_CURRENT_SOURCE_DIR}/rust/target)
+    set(DRAPE_RUST_LIB    ${DRAPE_RUST_TARGET}/release/${CMAKE_STATIC_LIBRARY_PREFIX}drape_core${CMAKE_STATIC_LIBRARY_SUFFIX})
+    file(GLOB_RECURSE DRAPE_RUST_SOURCES ${DRAPE_RUST_DIR}/src/*.rs)
+    add_custom_command(
+        OUTPUT  ${DRAPE_RUST_LIB}
+        COMMAND ${CARGO_EXECUTABLE} build --release
+                --manifest-path ${DRAPE_RUST_DIR}/Cargo.toml
+                --target-dir ${DRAPE_RUST_TARGET}
+        DEPENDS ${DRAPE_RUST_SOURCES} ${DRAPE_RUST_DIR}/Cargo.toml
+        COMMENT "Building drape-core (Rust)"
+        VERBATIM)
+    add_custom_target(drape_core_build DEPENDS ${DRAPE_RUST_LIB})
+endif ()
 option(ORCA_TOOLS       "Build Orca tools" OFF)
 
 if (IS_CROSS_COMPILE)

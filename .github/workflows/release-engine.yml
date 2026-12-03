@@ -79,6 +79,11 @@ jobs:
           python -m pip install --quiet 'cmake<4.3'
           python -c "import cmake; print(cmake.CMAKE_BIN_DIR)" >> $env:GITHUB_PATH
           'C:\Program Files\NASM' >> $env:GITHUB_PATH
+      - name: Set up the Rust toolchain
+        if: steps.engine.outputs.hit == 'false'
+        run: |
+          if command -v rustup >/dev/null; then rustup toolchain install stable --profile minimal; rustup default stable; fi
+          cargo --version
       - name: Fetch native dependencies
         id: deps
         if: steps.engine.outputs.hit == 'false'

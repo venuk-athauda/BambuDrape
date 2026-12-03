@@ -10,7 +10,74 @@
 #include <vector>
 #include <utility>
 
+extern "C" {
+double      drape_bead_charge_length(const double *a, const double *b, const double *axis);
+double      drape_bead_area(double width, double height);
+double      drape_bead_height_for_area(double width, double area);
+double      drape_bead_segment_volume(const double *a, const double *b, double width, float height_a, float height_b,
+                                      const double *axis);
+double      drape_bead_bridge_sag(double span, unsigned char bridged);
+std::size_t drape_bead_limit_feedrates(const double *pts, std::size_t n_pts, const double *nominal, std::size_t n_nominal,
+                                       const void *limits, double quantum, const double *caps, std::size_t n_caps,
+                                       const unsigned char *glides, std::size_t n_glides, const double *move_length,
+                                       std::size_t n_move, double *out, std::size_t out_cap);
+}
+
 namespace Slic3r::Nonplanar {
+
+std::vector<double> limit_feedrates(const std::vector<Vec3d> &pts, double nominal,
+                                    const MotionLimits &limits, double quantum, const std::vector<double> *caps)
+{
+    return limit_feedrates(pts, std::vector<double>(pts.size() < 2 ? 0 : pts.size() - 1, nominal), limits, quantum, caps);
+}
+
+#ifdef DRAPE_RUST_BEAD
+
+static_assert(sizeof(Vec3d) == 3 * sizeof(double), "Vec3d must be three packed doubles to hand to Rust");
+static_assert(sizeof(MotionLimits) == 8 * sizeof(double), "MotionLimits must match the Rust repr(C) struct");
+
+double charge_length(const Vec3d &a, const Vec3d &b, const Vec3d &tool_axis)
+{
+    return drape_bead_charge_length(a.data(), b.data(), tool_axis.data());
+}
+
+double bead_area(double width, double height) { return drape_bead_area(width, height); }
+
+double bead_height_for_area(double width, double area) { return drape_bead_height_for_area(width, area); }
+
+double segment_volume(const Vec3d &a, const Vec3d &b, double width, float height_a, float height_b,
+                      const Vec3d &tool_axis)
+{
+    return drape_bead_segment_volume(a.data(), b.data(), width, height_a, height_b, tool_axis.data());
+}
+
+double bridge_sag(double span, bool bridged) { return drape_bead_bridge_sag(span, bridged ? 1u : 0u); }
+
+std::vector<double> limit_feedrates(const std::vector<Vec3d> &pts, const std::vector<double> &nominal,
+                                    const MotionLimits &limits, double quantum, const std::vector<double> *caps,
+                                    const std::vector<bool> *glides, const std::vector<double> *move_length)
+{
+    if (pts.size() < 2)
+        return {};
+    std::vector<unsigned char> glide_bytes;
+    if (glides != nullptr) {
+        glide_bytes.reserve(glides->size());
+        for (bool g : *glides)
+            glide_bytes.push_back(g ? 1u : 0u);
+    }
+    std::vector<double> out(pts.size() - 1, 0.);
+    const std::size_t   written = drape_bead_limit_feedrates(
+        pts.front().data(), pts.size(), nominal.data(), nominal.size(), &limits, quantum,
+        caps != nullptr ? caps->data() : nullptr, caps != nullptr ? caps->size() : 0,
+        glide_bytes.empty() ? nullptr : glide_bytes.data(), glide_bytes.size(),
+        move_length != nullptr ? move_length->data() : nullptr, move_length != nullptr ? move_length->size() : 0,
+        out.data(), out.size());
+    out.resize(written);
+    return out;
+}
+
+#else
+
 
 double charge_length(const Vec3d &a, const Vec3d &b, const Vec3d &tool_axis)
 {
@@ -41,12 +108,6 @@ double bridge_sag(double span, bool bridged)
 {
     const double sag = std::min(BridgeSagMax, BridgeSagCoefficient * span * span);
     return bridged ? BridgedSagFactor * sag : sag;
-}
-
-std::vector<double> limit_feedrates(const std::vector<Vec3d> &pts, double nominal,
-                                    const MotionLimits &limits, double quantum, const std::vector<double> *caps)
-{
-    return limit_feedrates(pts, std::vector<double>(pts.size() < 2 ? 0 : pts.size() - 1, nominal), limits, quantum, caps);
 }
 
 namespace {
@@ -184,5 +245,7 @@ std::vector<double> limit_feedrates(const std::vector<Vec3d> &pts, const std::ve
     }
     return v;
 }
+
+#endif
 
 }
