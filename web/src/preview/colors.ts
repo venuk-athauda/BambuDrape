@@ -1,3 +1,14 @@
+// Colours and view modes for the G-code preview.
+//
+// VIEW_TYPES is the list the user picks from; EXTENDED_VIEWS are the ones that need the
+// extra per-move channels the engine only writes with --moves-extended, so they are
+// unavailable on an ordinary slice.
+//
+// A new view mode needs a key here, a palette, and a per-move value to colour by. The
+// non-planar modes are the pattern to copy: their data rides in the per-state side table of
+// the .moves file, written by the engine and read by the preview loader, rather than being
+// derived from the move itself.
+
 import { MoveType } from './format';
 import type { PreviewData } from './data';
 

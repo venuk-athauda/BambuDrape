@@ -1,3 +1,9 @@
+// Curved shells through the body of a part rather than just under its skin, so a thick
+// section can be printed in curved layers all the way through.
+//
+// Driven by nonplanar_full_conformal_max_thickness: a section thinner than that is a
+// candidate for full conformal treatment.
+
 #include "ConformalVolume.hpp"
 #include "libslic3r/Point.hpp"
 

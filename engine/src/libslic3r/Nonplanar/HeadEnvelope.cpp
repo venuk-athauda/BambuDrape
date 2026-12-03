@@ -1,3 +1,20 @@
+// The shape of the print head, and what it can reach.
+//
+// A head is a set of boxes in nozzle-relative coordinates plus a nozzle cone. From those
+// come the queries the rest of the non-planar code asks: how high the head's underside is
+// over a point, and the steepest slope it can follow in a given direction (slope_map takes
+// the minimum over azimuths, so a head that is asymmetric is limited by its worst side).
+//
+// Boxes are classified nozzle, block or duct. Duct is the soft shroud that
+// nonplanar_duct_graze_limit is allowed to touch, so the classification is a safety
+// decision, not a label. It is inferred from the box name when not stated -- and "duct" is
+// a substring of "inductive", so probe bodies carry an explicit "duct": false. save/load
+// must therefore round-trip the flag rather than only write it when true; it used not to,
+// and three bundled heads came back with a steel probe reclassified as soft shroud.
+//
+// Every bundled head says calibrated: false. They are derived from published dimensions,
+// not measured, and the clearance calibration print is what turns one into a fitted head.
+
 #include "HeadEnvelope.hpp"
 #include "libslic3r/BoundingBox.hpp"
 #include "libslic3r/Point.hpp"

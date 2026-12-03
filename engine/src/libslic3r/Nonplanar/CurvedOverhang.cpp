@@ -1,3 +1,12 @@
+// Curved overhangs: print a steep underside without support by bending the layers.
+//
+// Under an overhang the layers curve down and away from the supported part, so each one
+// reaches only a fraction of a line width past the one below and can hold itself up.
+//
+// Enabled by nonplanar_overhangs in Manual or Curved tops, and unconditionally in Auto
+// (overhangs_enabled in AutoMode.cpp). Note the setting has no control in the web UI, so
+// outside Auto it is reachable only from the CLI or a project file.
+
 #include "CurvedOverhang.hpp"
 #include "libslic3r/Nonplanar/HeightField.hpp"
 

@@ -1,3 +1,10 @@
+// Works out what a curved road rests on.
+//
+// A bead laid across a curved surface may be partly unsupported -- floating over a gap in
+// the material below. These are the queries that decide how much of a road floats and
+// whether that is past the limit, which selection and repair use to reject a patch or trim
+// it.
+
 #include "Rests.hpp"
 #include "libslic3r/Nonplanar/Research.hpp"
 #include "MultiplanarConfirm.hpp"

@@ -1,3 +1,12 @@
+// Turns a conformal patch into the actual toolpaths: how the beads are laid out on the
+// surface, how they are spaced, and how the gaps between them are filled.
+//
+// path_tilt() is where the bead's tilt relative to the surface comes from, which feeds the
+// flow correction: a bead on a slope covers a narrower strip of ground than a level one, by
+// the cosine of the slope across the direction of travel. nonplanar_tilt_flow and
+// nonplanar_tilt_flow_geometric correct for that, and they only reach paths built here --
+// which is why they do nothing in the deformed-planar modes.
+
 #include "ShellPaths.hpp"
 #include "libslic3r/ExtrusionEntity.hpp"
 #include "libslic3r/Nonplanar/PatchTools.hpp"

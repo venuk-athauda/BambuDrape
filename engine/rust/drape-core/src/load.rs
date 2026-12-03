@@ -1,3 +1,33 @@
+// Load paths for load-aware infill.
+//
+// The user paints where force enters the part; the bed contact is where it leaves. This
+// treats that as a steady current flowing through the solid and solves for the potential,
+// so the flux magnitude |grad u| says how much load each cell is carrying. Infill density
+// follows the flux, which puts material on the path between the load and its supports
+// instead of spreading it evenly.
+//
+// Two formulations were tried and discarded, both of which pass the obvious invariant
+// tests while being wrong, so they are worth naming:
+//
+//   - Fixing u = 1 on the painted cells (Dirichlet). A painted patch is then a flat
+//     plateau with no gradient, so density DIPPED exactly where the user painted. The
+//     paint is a source of current, not a fixed potential.
+//   - Normalising with a 0.6 gamma. That lifts the mid-range so far that a whole part
+//     saturates to the maximum and the field stops discriminating at all.
+//
+// |grad u| still vanishes at the symmetric peak directly under the paint, because current
+// leaves it in every direction and the vector sum cancels. The paint therefore sets its
+// own density directly (see `solve`), and the field carries it from there to the bed.
+//
+// What this is NOT: a stress model. It is potential flow, so it finds load paths, not
+// von Mises stress. For a shelf loaded in the middle and supported at both ends the
+// bottom of the span is peak tension, and this reads it as off-path and leaves it thin.
+// Real stress needs linear elasticity, which is a much larger piece of work.
+//
+// The magnitudes are relative. Scaling every source scales the flux and its reference
+// percentile together, so painting a whole part at one level gives the same answer
+// whichever level it is; only differences between painted areas change the result.
+
 use rayon::prelude::*;
 
 pub const CELL_OUTSIDE: u8 = 0;
@@ -74,6 +104,8 @@ fn neighbours(d: &Dims, i: usize, j: usize, k: usize) -> [(bool, usize); 6] {
     ]
 }
 
+// Normalise against a high percentile rather than the maximum: flux spikes sharply at the
+// injection site and at the bed, and dividing by that spike flattens everything between.
 fn percentile_of_positive(values: &[f32], q: f64) -> f32 {
     let mut v: Vec<f32> = values.iter().copied().filter(|x| *x > 0.).collect();
     if v.is_empty() {
@@ -148,6 +180,13 @@ fn dot_free(a: &[f64], b: &[f64], free: &[u8]) -> f64 {
     partial.iter().sum()
 }
 
+// The operator is the graph Laplacian over the inside cells with the fixed (bed) rows
+// eliminated, so it is symmetric positive definite and plain CG applies. Red-black SOR was
+// the first implementation and needed O(N^2) sweeps -- 10,104 at 96^3 against CG's 615.
+// Multigrid would cut the iteration count to O(1), which is only worth it below ~1 mm cells.
+//
+// Cells with no inside neighbour are excluded via `free`, which also keeps the Jacobi
+// preconditioner from dividing by a zero degree.
 fn solve_cg(d: &Dims, occ: &[u8], free: &[u8], deg: &[u8], b: &[f64], max_iters: u32, tol: f64)
     -> (Vec<f64>, u32, f64)
 {

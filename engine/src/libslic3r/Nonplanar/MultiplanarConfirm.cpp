@@ -1,3 +1,10 @@
+// Measures whether a non-planar choice was actually worth making.
+//
+// Auto does not just guess: it can slice a candidate and compare it against the planar
+// baseline on the figures that matter -- how much of the top is steep, how much is thin,
+// and what the time cost came to. These are the measurements behind that decision, used to
+// confirm or reject a mode before committing to it.
+
 #include "MultiplanarConfirm.hpp"
 #include "RotaryRouter.hpp"
 #include "libslic3r/Point.hpp"

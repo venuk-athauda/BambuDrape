@@ -1,3 +1,18 @@
+// Generates the non-planar calibration plates and fits the measurements back.
+//
+// Clearance and Verifier are deliberately the same geometry: you print the cone plate once,
+// find the highest-numbered cone whose surface is clean of head scarring, and the fit turns
+// that into a head envelope. Verifier then re-slices with the fitted head and runs the
+// clearance verifier over the result, so it is a desk check rather than a second print.
+//
+// The clearance plate slices with the calibration-probe head -- nozzle only, gantry far
+// above -- so the slicer plans paths that dodge nothing but the tip and anything higher up
+// leaves a mark.
+//
+// TiltFlow is the exception among the tests: it needs Manual with a non-zero shell count,
+// because the flow table it measures only reaches real conformal shells. Set that
+// explicitly rather than relying on Auto, which a fixed head rewrites before it is read.
+
 #include "Calibration.hpp"
 #include "libslic3r/Config.hpp"
 #include "libslic3r/Nonplanar/HeadEnvelope.hpp"

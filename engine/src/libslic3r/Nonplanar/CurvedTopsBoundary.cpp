@@ -1,3 +1,9 @@
+// Tidies the edge where a curved top meets the flat layers around it.
+//
+// The footprint of a patch comes out of selection with a jagged outline, and the join to the
+// planar region needs smoothing or the transition shows as a ridge. Operates on the
+// footprint before paths are generated, and finishes the boundaries afterwards.
+
 #include "CurvedTopsBoundary.hpp"
 #include "CurvedTopsSurface.hpp"
 #include "CurvedTopsOrder.hpp"

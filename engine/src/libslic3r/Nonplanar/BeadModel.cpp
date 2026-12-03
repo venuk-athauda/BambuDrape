@@ -10,6 +10,12 @@
 #include <vector>
 #include <utility>
 
+// Bead geometry. The implementations live in Rust (engine/rust/drape-core/src/bead.rs)
+// when SLIC3R_RUST is on, which is the default; the original C++ bodies are kept verbatim
+// in the #else branch so the two can be diffed and so the option can be turned off.
+//
+// The two must agree exactly: the bead tests check both paths, and a dome slice has to come
+// out byte-identical apart from its timestamp.
 extern "C" {
 double      drape_bead_charge_length(const double *a, const double *b, const double *axis);
 double      drape_bead_area(double width, double height);

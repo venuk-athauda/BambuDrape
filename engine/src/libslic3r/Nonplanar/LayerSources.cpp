@@ -1,3 +1,12 @@
+// Builds the layer field that the deformed-planar modes slice along.
+//
+// build_smooth_morph() is the Smooth morph field: flat at the bed, blending into the top
+// surface's shape as it climbs. build_layer_source() is the general entry point.
+//
+// This is the other half of the non-planar story from ConformalShells: here the layers
+// themselves bend and the toolpaths stay ordinary, rather than the toolpaths being built
+// in 3D on a fixed surface.
+
 #include "LayerSources.hpp"
 
 #include "DeformSlice.hpp"

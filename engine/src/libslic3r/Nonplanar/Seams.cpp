@@ -1,3 +1,10 @@
+// Where the seam falls on a curved shell.
+//
+// A conformal patch is not a stack of closed loops, so the planar seam logic does not
+// apply: the seam has to be placed along the surface and kept consistent between
+// neighbouring shells, which is what seam_line() and shell_seam() are for. Also handles
+// the short roads that are not worth a separate travel, by absorbing or gliding them.
+
 #include "Seams.hpp"
 #include "libslic3r/Nonplanar/Research.hpp"
 #include "libslic3r/Point.hpp"

@@ -1,3 +1,16 @@
+// Auto mode, and the predicates that decide which non-planar features are live.
+//
+// Auto inspects each object and picks a style for it. On a fixed head that choice is made
+// early and written back into the object config -- PrintObject::object_config_from_model_object
+// rewrites Auto to SmoothMorph or NonplanarTop before slicing -- so by the time anything
+// here runs, is_auto() is only ever true on a rotary machine.
+//
+// That matters because the feature gates below read is_auto(). top_shells_enabled() is
+// is_auto() OR (manual AND a non-zero shell count), which is why conformal shells on a
+// 3-axis printer need Manual specifically. overhangs_enabled() and bridges_enabled() also
+// accept Curved tops when their switch is on. Read these before concluding a feature is
+// dead code: on a fixed head several of them are reachable only through Manual.
+
 #include "AutoMode.hpp"
 #include <nlohmann/json.hpp>
 #include "libslic3r/Nonplanar/Research.hpp"

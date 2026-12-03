@@ -1,3 +1,16 @@
+// Bead geometry and feedrate limiting, ported from libslic3r/Nonplanar/BeadModel.cpp.
+//
+// This mirrors the C++ statement for statement on purpose. The C++ bodies are still there
+// behind #else, and equivalence is the whole point of the port: the two must agree to the
+// last bit, because the same numbers decide how much filament every non-planar move gets.
+// Keeping the operation order identical is what makes that true -- reordering a sum here
+// would silently change the flow on a sloped move.
+//
+// If you change anything in here, the bead tests in tests/libslic3r/test_nonplanar_bead.cpp
+// must still pass against both paths, and a dome slice must come out byte-identical apart
+// from its timestamp. Perturbing bead_area by 0.1% is enough to fail those tests, which is
+// the check that the C++ is really calling through here rather than using its own copy.
+
 pub const PI: f64 = 3.141592653589793238;
 pub const EPSILON: f64 = 1e-4;
 

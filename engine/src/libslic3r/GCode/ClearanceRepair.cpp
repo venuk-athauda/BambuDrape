@@ -1,3 +1,15 @@
+// What to do when the verifier finds the head hitting the print.
+//
+// Runs between G-code export attempts in Print::process: if a repair changes anything, the
+// object is re-sliced and exported again. Each mode gets its own strategy -- Conformal
+// layers steps its angle cap down and finally falls back to flat, Slant reduces its angle,
+// Smooth morph turns its direction or drops to Curved tops and then off.
+//
+// Curved tops (NonplanarTop) has no strategy here. A patch it cannot reach is simply
+// returned to flat layers at selection time, which is why raising
+// nonplanar_curved_max_angle in that mode can lose a surface entirely instead of trimming
+// it, and why the cap's own tooltip has to spell out which modes step down.
+
 #include "libslic3r/Nonplanar/CurvedTopsScaffold.hpp"
 #include "libslic3r/Nonplanar/Research.hpp"
 #include "ClearanceRepair.hpp"

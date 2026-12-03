@@ -1,3 +1,9 @@
+// Splits a wall that spans a curved top into pieces thinner than a layer, so the wall can
+// follow the surface instead of stepping at layer boundaries.
+//
+// Controlled by nonplanar_sublayer_walls. Returns a reason string when it declines, which
+// the report surfaces.
+
 #include "SubLayerWalls.hpp"
 
 #include "BeadModel.hpp"

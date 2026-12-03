@@ -1,3 +1,16 @@
+// Checks finished G-code against the print head's shape.
+//
+// Walks the emitted moves with the tool kinematics and the head envelope and reports where
+// the head would be inside already-printed material, and by how much. This is the last line
+// of defence for every non-planar mode: patch selection tries to avoid collisions up front,
+// and this catches what it missed.
+//
+// Worth knowing which settings relax it, because they change what counts as a collision:
+// nonplanar_collision_tolerance is the depth allowed anywhere, nonplanar_duct_graze_limit
+// lets the soft fan shroud be grazed, and nonplanar_ignore_duct removes the duct from the
+// model altogether. The last one in particular makes results unsafe to trust, since on an
+// A1 the duct outlet is the limiting part.
+
 #include "ClearanceVerifier.hpp"
 #include "libslic3r/Nonplanar/Research.hpp"
 #include "libslic3r.h"

@@ -1,3 +1,16 @@
+// Emits the moves for a conformal patch: the point where a 3D toolpath becomes G-code.
+//
+// Each segment's extrusion is charged by integrating the bead volume along it, from the
+// bead width and the height at both ends, rather than by multiplying a per-mm figure by a
+// length. That is what lets a bead whose height varies along a sloped move carry the right
+// amount of filament.
+//
+// This is where nonplanar_tilt_flow and nonplanar_tilt_flow_geometric take effect, and it
+// is reached only for paths that came from a real ConformalPatch of kind Top -- so those
+// settings do nothing in Curved tops or Smooth morph, which relocate planar surfaces
+// instead of building patches. The emitter also writes the ;_NONPLANAR_* markers the
+// G-code processor and the preview read back.
+
 #include "ConformalEmit.hpp"
 #include "libslic3r/Nonplanar/Research.hpp"
 #include "ClearanceVerifier.hpp"

@@ -1,3 +1,12 @@
+// Picks the layer field for a stack: how thick each layer is and how much it may tilt.
+//
+// solve_layer_field() searches for a field that keeps every layer inside the thickness
+// limits and the head's slope cap while following the geometry as closely as it can;
+// evaluate_layer_field() scores one so the search has something to compare.
+//
+// The slope cap is the head's, not the user's: layer_field_slope_cap() comes from the
+// fitted head envelope, so a conservative head genuinely restricts what this can do.
+
 #include "LayerFieldOpt.hpp"
 #include "libslic3r/BoundingBox.hpp"
 #include "libslic3r/Nonplanar/HeightField.hpp"

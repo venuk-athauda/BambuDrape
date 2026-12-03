@@ -1,3 +1,13 @@
+// Deformed slicing: bend the mesh, slice it flat, then bend the toolpaths back.
+//
+// Instead of generating curved paths directly, this warps the geometry so that the surface
+// of interest becomes level, lets the ordinary planar slicer do its work, and undoes the
+// warp on the result. The column scale field is what records the warp so it can be
+// inverted per column.
+//
+// It is an alternative to the conformal-shell route rather than part of it, chosen by
+// nonplanar_deform, and it is the mechanism behind the rotary Auto path.
+
 #include "DeformSlice.hpp"
 #include "libslic3r/Config.hpp"
 #include "libslic3r/Geometry.hpp"

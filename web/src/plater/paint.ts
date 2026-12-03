@@ -1,3 +1,19 @@
+// Facet painting: the shared machinery behind every paint tool on the plate.
+//
+// A painting is a sparse map from triangle index to a PaintNode, which is either a state
+// number or four children -- triangles subdivide recursively so a brush can mark part of
+// one. MAX_DEPTH bounds that.
+//
+// States are per-kind. Support, seam and fuzzy use 1 for enforce and 2 for block; colour
+// uses the extruder index; load uses 1..LOAD_LEVELS as a relative ranking. The wire format
+// packs a state below 3 into one nibble and anything higher into two, so the string "4" is
+// state 1 and level 8 is "5C" -- worth knowing before hand-writing paint in a project file.
+//
+// Adding a kind means adding it to PaintKind and PAINT_KINDS and nothing else here:
+// paintJson and archivePainting walk PAINT_KINDS, so serialisation follows automatically.
+// The engine side needs a matching FacetsAnnotation on ModelVolume and an entry in the
+// slice tool's paint parser.
+
 import type * as THREE from 'three';
 import { T3 } from '../three-runtime';
 import { effectiveConfig, setState, type LayerRange, type PlateObject, type State } from '../state/store';

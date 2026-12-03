@@ -1,3 +1,15 @@
+// The objective function and optimiser behind the field modes.
+//
+// evaluate_objective() scores a candidate height field -- support volume, overhang quality,
+// wall quality, print time, head clearance -- and solve_objective() searches for a better
+// one. Only OneShotField.cpp calls either.
+//
+// Two dependencies make this the hardest module in the tree to move or test: Eigen's sparse
+// ConjugateGradient (two solves per update) and TBB parallel_for. Both mean the result
+// depends on iteration and reduction order, so it cannot be reproduced bit-for-bit by a
+// reimplementation, and there is no unit test to diff against -- ns2_teacher.cpp is a
+// training-data tool with a main(), not a test.
+
 #include "FieldObjective.hpp"
 #include "libslic3r/Nonplanar/Research.hpp"
 #include "FieldTerm.hpp"

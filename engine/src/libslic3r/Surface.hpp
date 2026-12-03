@@ -41,6 +41,12 @@ public:
     float           distance_to_top   { -1 };
     size_t          source_layer_id   { size_t(-1) };
     int             source_surface_id { -1 };
+    // Infill density for this surface alone, as a percentage; negative means use the
+    // region's sparse_infill_density. LoadInfill sets it when it splits a surface by load
+    // band. Fill.cpp reads it where it would otherwise take the region value.
+    //
+    // NOTE: every constructor and assignment operator below lists its fields by hand, so a
+    // field added here is silently dropped on copy unless it is added to all eight of them.
     float           density_override { -1.f };
 
     bool same_nonplanar_shell(const Surface &rhs) const {

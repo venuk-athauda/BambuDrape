@@ -1,3 +1,12 @@
+// Shared helpers for the patch pipeline: the parts every non-planar route needs and none
+// of them owns.
+//
+// Includes the cancellation check, vertical ray casts against the sliced mesh, polygon
+// rasterisation onto a HeightField grid, clearance zones, and the predicates that decide
+// whether a print wants conformal shells at all. requests_conformal_shells() in particular
+// is consulted from a dozen places in GCode.cpp and gates a lot of emitter behaviour, so it
+// is worth knowing it is false for every mode a fixed-head printer actually offers.
+
 #include "PatchTools.hpp"
 #include "PlanarClip.hpp"
 #include "libslic3r/ExPolygon.hpp"

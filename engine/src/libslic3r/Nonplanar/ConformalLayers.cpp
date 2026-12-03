@@ -1,3 +1,11 @@
+// Conformal layers: every layer follows the surface at an even thickness, in one unbroken
+// sheet rather than as separate patches.
+//
+// Marked experimental in the UI. Of the curved-top modes this is the only one with a
+// recovery strategy when the head collides -- ClearanceRepair::step_down_conformal walks
+// nonplanar_curved_max_angle down the ladder (40, 35, 30, 25, 20, 16, 12) and finally
+// prints flat, reporting which angle it settled on.
+
 #include "ConformalLayers.hpp"
 #include "libslic3r/Nonplanar/Research.hpp"
 #include "CurvedTopsSurface.hpp"

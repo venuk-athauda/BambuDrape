@@ -1,3 +1,29 @@
+// Load-aware infill: turn painted load into per-area infill density.
+//
+// Runs at the end of PrintObject::prepare_infill, once every region's fill surfaces exist
+// and before Fill reads them. The chain is:
+//
+//   painted facets -> grid sources -> Poisson solve (Rust) -> per-layer bands ->
+//   split the internal fill surfaces -> Surface::density_override -> Fill.cpp
+//
+// Density is already per-Surface in Fill.cpp, and surfaces are ExPolygons, so splitting a
+// surface by band and giving each piece its own density is what makes this work with any
+// infill pattern. FillParams::skin_density_params looks like the obvious hook and is not:
+// it is only populated for ipLockedZag, so building on it would have tied the feature to a
+// single pattern.
+//
+// The solver only sees a grid. Rasterising the slices and turning the banded field back
+// into polygons stays here, because that is Clipper's job, not Rust's.
+//
+// Watch out for two things that cost real time to find:
+//
+//   - Surface has six hand-written constructors and two assignment operators, each listing
+//     its fields explicitly. A new field is dropped on every copy unless it is added to all
+//     eight. density_override was, and the symptom was a 0.07% change in the G-code that
+//     read as noise while the bands were being computed correctly and thrown away.
+//   - --save-3mf writes through Format/bbs_3mf.cpp, not Format/3mf.cpp. Wiring the paint
+//     channel into the latter alone produces a file with no paint in it at all.
+
 #include "LoadInfill.hpp"
 
 #include "ClipperUtils.hpp"
@@ -45,6 +71,9 @@ namespace Slic3r {
 
 namespace {
 
+// EnforcerBlockerType carries at least 20 states, so the paint levels are just state
+// values the way MMU painting uses them for extruder indices. Eight is what the brush
+// offers. The levels are relative: see the note on normalisation in load.rs.
 constexpr int MaxPaintLevel = 8;
 
 struct Grid
@@ -106,6 +135,9 @@ void apply_load_infill(PrintObject &object)
     if (grid.nx() == 0 || grid.ny() == 0 || grid.nz == 0)
         return;
 
+    // One layer per k, found by a monotone scan, so every k gets exactly one slice mask and
+    // there are no gaps where a layer is thinner than the grid pitch. Each layer is
+    // rasterised at most once.
     std::vector<std::uint8_t> occupancy(grid.cells(), 0), sink(grid.cells(), 0);
     std::vector<Nonplanar::Mask> masks(object.layers().size());
     std::vector<char>            have(object.layers().size(), 0);
@@ -140,6 +172,10 @@ void apply_load_infill(PrintObject &object)
         if (!mv->is_model_part() || !mv->is_load_painted())
             continue;
         const Transform3d trafo = object_trafo * mv->get_matrix();
+        // Paint is in mesh coordinates and the slices are in object coordinates, hence
+        // trafo_sliced() * the volume matrix. Marking all three corners of each painted
+        // triangle is deliberately crude: at a 2 mm pitch a patch of small triangles lands
+        // in a handful of cells either way, and the field smooths it immediately.
         for (int level = 1; level <= MaxPaintLevel; ++level) {
             const indexed_triangle_set painted = mv->load_facets.get_facets(*mv, EnforcerBlockerType(level));
             if (painted.indices.empty())
@@ -170,6 +206,8 @@ void apply_load_infill(PrintObject &object)
     DrapeLoadParams params;
     drape_load_default_params(&params);
     params.spacing     = pitch;
+    // Ask the solver for a normalised 0..1 "load carried" value and do the mapping to real
+    // densities here, so the band edges and the floor stay in one place.
     params.min_density = 0.f;
     params.max_density = 1.f;
     params.gamma       = 1.;
@@ -217,6 +255,9 @@ void apply_load_infill(PrintObject &object)
             continue;
 
         for (LayerRegion *region : layer->regions()) {
+            // The floor is per-region, because sparse_infill_density is. Surfaces that end up
+            // in different bands get different params.density in Fill.cpp and so land in
+            // different fill groups, which is what keeps each group's density uniform.
             const double floor_density = region->region().config().sparse_infill_density.value;
             if (peak <= floor_density)
                 continue;

@@ -1,3 +1,11 @@
+// Rotary curved layers: the field that tells a 4- or 5-axis machine how to tilt so each
+// pass stays level under the nozzle.
+//
+// Needs two rotary axes and continuous rotary motion (inverse-time feed or firmware RTCP),
+// and at least ten degrees of tilt in every direction; it refuses with a specific message
+// otherwise rather than producing something the machine cannot follow. None of this applies
+// to a 3-axis printer, where nonplanar_kinematics is None.
+
 #include "OrientationField.hpp"
 #include "Polyline.hpp"
 #include "libslic3r/Exception.hpp"

@@ -1,3 +1,18 @@
+// Builds the curved shells that follow a model's top and bottom surfaces.
+//
+// This is the conformal-shell route: real 3D toolpaths whose bead sits on the surface,
+// as opposed to the deformed-planar route (stTopNonplanar surfaces relocated onto a host
+// layer) that Curved tops and Smooth morph use. Both exist; this one is reached only when
+// top_shells_enabled() or bottom_shells_enabled() says so, which on a fixed head means
+// Non-planar mode: Manual with a non-zero shell count, since Auto is rewritten to
+// NonplanarTop or SmoothMorph before those are read (PrintObject::object_config_from_model_object).
+//
+// Patch selection is where the surprises are. A component smaller than
+// nonplanar_min_patch_area is normally refused, but one covering a quarter or more of its
+// candidate island is kept regardless, and on a fixed head that rescue applies to every
+// single-top part -- so the setting is not the floor its name suggests. That is documented
+// on the setting itself.
+
 #include "ConformalShells.hpp"
 #include "libslic3r/Nonplanar/Research.hpp"
 #include "libslic3r/Arachne/utils/ExtrusionJunction.hpp"

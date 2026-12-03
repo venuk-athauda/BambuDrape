@@ -1,3 +1,13 @@
+// Reads a project file apart on the client: geometry, settings and paint per volume.
+//
+// Used when a 3MF is opened, so the plate can be rebuilt without a round trip to the
+// engine. KINDS lists the paint channels carried across; it must match PAINT_KINDS or paint
+// is silently dropped on import.
+//
+// volumeMesh unzips on the client. Note the arrayBuffer read is deliberately outside the
+// Promise executor: awaiting inside one swallows the rejection, so a corrupt archive used
+// to hang for ever instead of throwing.
+
 import { appUrl } from '../app-url';
 import * as THREE from 'three';
 import { unzip, strFromU8 } from 'fflate';

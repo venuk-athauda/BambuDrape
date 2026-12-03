@@ -1,3 +1,13 @@
+// The non-planar section of the slice report.
+//
+// What was curved, how much of it, which head and limits were in force, which angle cap was
+// asked for and which was used, and why anything was refused. The web UI reads this to
+// explain a slice back to the user, so the fields are a contract with the client as much as
+// a diagnostic.
+//
+// Note cap_requested and cap_used differ only where a mode actually steps its angle down,
+// which today means Conformal layers alone.
+
 #include "Report.hpp"
 #include "CurvedTopsSurface.hpp"
 #include "OneShotField.hpp"

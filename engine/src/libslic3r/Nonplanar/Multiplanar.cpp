@@ -1,3 +1,11 @@
+// Multiplanar: cut the model into chunks and print each on its own tilted plane.
+//
+// Plans where to cut and what each chunk's plane should be, so overhangs are printed closer
+// to level and need less support. The plinth is the sacrificial base a tilted chunk is
+// printed on top of.
+//
+// Needs rotary axes, so it is offered only when the printer has them.
+
 #include "Multiplanar.hpp"
 #include "libslic3r/Nonplanar/Research.hpp"
 #include "libslic3r/ExPolygon.hpp"

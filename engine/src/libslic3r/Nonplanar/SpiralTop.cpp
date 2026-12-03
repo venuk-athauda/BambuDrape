@@ -1,3 +1,10 @@
+// Finishes a round curved top as one continuous helix instead of concentric rings.
+//
+// A spiral has no seam and no layer change, which on a dome is the difference between a
+// visible scar per ring and none at all. Only applies where the top is round enough for a
+// helix to stay on the surface; the flow is ramped at the start and end so the join does
+// not blob.
+
 #include "SpiralTop.hpp"
 #include "libslic3r/Point.hpp"
 #include "libslic3r/Polyline.hpp"

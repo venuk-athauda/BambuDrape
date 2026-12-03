@@ -1,3 +1,9 @@
+// Adaptive TPMS infill: a triply-periodic minimal surface whose density follows the part.
+//
+// The shells are generated from an implicit surface rather than from stacked 2D patterns,
+// which is what lets the density vary smoothly through the body instead of in steps.
+// Driven by tpms_adaptive and tpms_interior_density.
+
 #include "FillTpmsAdaptive.hpp"
 
 #include <algorithm>

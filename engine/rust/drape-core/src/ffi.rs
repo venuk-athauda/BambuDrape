@@ -1,3 +1,16 @@
+// The C ABI that libslic3r calls.
+//
+// Everything crosses as flat arrays and plain scalars, never a Rust or C++ type, so neither
+// side has to know the other's layout. The one exception is LoadParams, which is repr(C) and
+// mirrored field for field in LoadInfill.cpp; the C++ side static_asserts its size so a
+// change here breaks the build instead of corrupting doubles.
+//
+// Vec3d is three packed doubles in Eigen (no alignment padding at that size), which is why
+// a std::vector<Vec3d> can be handed over as a bare const double*. BeadModel.cpp asserts
+// that too.
+//
+// The crate is built with panic = "abort", so nothing unwinds across this boundary.
+
 use crate::bead::{self, MotionLimits, Vec3};
 
 #[inline]

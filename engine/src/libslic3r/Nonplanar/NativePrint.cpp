@@ -1,3 +1,11 @@
+// Native non-planar printing: hand the curved layer field to firmware that understands it,
+// instead of flattening everything into ordinary G-code moves.
+//
+// Builds the field the machine will follow and the support that goes with it. Only usable
+// where the printer declares it (native_support_capable); support_style smsNative falls
+// back to the default style otherwise, and an Auto object with native support turns
+// non-planar off rather than guess.
+
 #include "NativePrint.hpp"
 #include "libslic3r/Nonplanar/Research.hpp"
 #include "ConformalLayers.hpp"

@@ -1,3 +1,13 @@
+// One-shot field mode: solve a single height field for the whole object, then slice along it.
+//
+// Drives FieldObjective's optimiser, offers it candidate fields, measures what each would
+// cost, and keeps the best. The "offers" and time-cut machinery exist so the search can be
+// given a budget and still return something printable.
+//
+// Reachable through nonplanar_mode = oneshot. Note the mode is declared in
+// server/method_capabilities.json but is not in the web UI's OFFERED_MODES, so today it can
+// only be selected from the CLI or a hand-edited project.
+
 #include "OneShotField.hpp"
 #include "libslic3r/Nonplanar/Research.hpp"
 #include "Sha256.hpp"

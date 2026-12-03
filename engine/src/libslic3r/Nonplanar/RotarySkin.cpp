@@ -1,3 +1,8 @@
+// Wraps a skin around a part on a rotary machine, printing it as a continuous surface
+// while the part turns rather than as stacked layers.
+//
+// Rotary only.
+
 #include "RotarySkin.hpp"
 
 #include "libslic3r/BoundingBox.hpp"

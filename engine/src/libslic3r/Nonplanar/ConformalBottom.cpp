@@ -1,3 +1,10 @@
+// The bottom-surface counterpart to ConformalShells: curved shells that follow the
+// underside of a part.
+//
+// Shares the patch machinery, with the sampling and the support interface inverted. Gated
+// by bottom_shells_enabled(), so on a fixed head it needs Manual with a non-zero
+// nonplanar_bottom_shells -- a setting with no control in the web UI.
+
 #include "libslic3r/GCode/ConformalEmit.hpp"
 #include "libslic3r/Nonplanar/HeightField.hpp"
 #include "libslic3r/Point.hpp"

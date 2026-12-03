@@ -1,3 +1,10 @@
+// Spiral vase mode on a lean: one continuous wall that also tilts as it climbs.
+//
+// Spiral mode normally forbids anything non-planar, so this is the narrow case where the
+// two can be combined -- a single-wall part with no top needs no head clearance over
+// printed material. lean_vase_in_time() is the check that it does not cost more than it is
+// worth.
+
 #include "LeanVase.hpp"
 
 #include "AtomToolpath.hpp"

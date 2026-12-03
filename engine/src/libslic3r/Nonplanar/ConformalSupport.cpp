@@ -1,3 +1,10 @@
+// Support whose interface follows the curved surface it holds up, so the supported face
+// comes off the support cleanly instead of against a staircase.
+//
+// Wanted when nonplanar_support_interface is on, or unconditionally in Auto. Like several
+// non-planar switches, that setting has no control in the web UI, so outside Auto it is set
+// from the CLI or a project file.
+
 #include "ConformalSupport.hpp"
 
 #include "AutoMode.hpp"

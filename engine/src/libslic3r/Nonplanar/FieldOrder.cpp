@@ -1,3 +1,10 @@
+// Decides what order the roads on a rotary field are printed in, and which way the head is
+// oriented for each.
+//
+// Ordering is a clearance problem as much as a quality one: on a rotary machine the head
+// and the part both move, so a road printed too early can block the one after it. Rotary
+// only.
+
 #include "FieldOrder.hpp"
 #include "libslic3r/Nonplanar/Research.hpp"
 #include <cstdlib>

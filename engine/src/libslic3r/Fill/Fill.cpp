@@ -921,6 +921,9 @@ std::vector<SurfaceFill> group_fills(const Layer &layer, LockRegionParam &lock_p
 		        bool     is_bridge 	    = layer.id() > 0 && surface.is_bridge();
 		        params.extruder 	 = layerm.region().extruder(extrusion_role);
 		        params.pattern 		 = region_config.sparse_infill_pattern.value;
+		        // A surface carrying its own density is one LoadInfill split out of a load
+		        // band. Differing densities give differing params, so those pieces land in
+		        // separate fill groups and each group stays uniform.
 		        params.density       = surface.density_override >= 0.f ? surface.density_override :
 		                                                                 float(region_config.sparse_infill_density);
                 params.lateral_lattice_angle_1 = region_config.lateral_lattice_angle_1;
